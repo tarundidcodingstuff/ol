@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Request Hub Guide</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--muted:#5d6675;--line:#e3e6eb;--accent:#1f6feb;--accent-soft:#e8f0fe;--ok:#127a43;--ok-soft:#e3f5ea;--warn:#8a5100;--warn-soft:#fff3dc;--bad:#b42318;--bad-soft:#fde8e7;--violet:#6941c6;--violet-soft:#f1ebff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(1.5rem,3vw,2rem);line-height:1.15;margin:0 0 .4rem}h2{font-size:1.15rem;margin:1.5rem 0 .6rem}h3{font-size:1rem;margin:1rem 0 .4rem}
+p{margin:.3rem 0 .8rem}
+b{font-weight:600}
+kbd{font:600 .82rem Consolas,monospace;background:#fff;border:1px solid #cfd4dc;border-bottom-width:2px;border-radius:5px;padding:0 5px}
+code{font:600 .86rem Consolas,"Cascadia Mono",monospace;background:#f2f4f7;padding:1px 5px;border-radius:4px}
+.ui{display:inline-block;font-weight:600;font-size:.9rem;padding:0 .45rem;border:1px solid #cfd4dc;border-radius:6px;background:#fff;white-space:nowrap;line-height:1.55}
+.ui.blue{background:var(--accent);border-color:var(--accent);color:#fff}
+/* top bar */
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:.8rem;padding:.6rem 1.1rem;background:#fff;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:.5rem;font-weight:700;color:var(--ink)}.brand:hover{text-decoration:none}
+.logo{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--accent);color:#fff;font-size:.8rem;font-weight:800}
+.top .search{flex:1;max-width:380px;margin-left:auto}
+.top input{width:100%;padding:.5rem .7rem;border:1px solid #cfd4dc;border-radius:8px;font:inherit}
+.btn{display:inline-flex;align-items:center;gap:.35rem;min-height:40px;padding:.4rem 1rem;border-radius:8px;border:1px solid #cfd4dc;background:#fff;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#f6f7f9;text-decoration:none}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn.primary:hover{background:#1a5fd0}
+.menu{display:none}
+/* layout */
+.wrap{display:grid;grid-template-columns:290px minmax(0,1fr);max-width:1280px;margin:0 auto}
+aside{position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;padding:1rem .8rem 2rem;border-right:1px solid var(--line);background:#fbfbfc}
+aside .cat{font-size:.78rem;font-weight:700;color:var(--muted);margin:1.1rem .5rem .3rem;letter-spacing:.02em}
+aside a{display:flex;gap:.45rem;padding:.32rem .55rem;border-radius:7px;color:var(--ink);font-size:.92rem;line-height:1.35}
+aside a .n{color:var(--muted);font-variant-numeric:tabular-nums;min-width:1.6em}
+aside a:hover{background:#eef0f3;text-decoration:none}aside a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+aside a.home{font-weight:600}
+main{padding:1.5rem clamp(1rem,3vw,2.5rem) 4rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.2rem 1.4rem;margin-bottom:1rem}
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1.5rem;align-items:center}
+.flow{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;font-size:.85rem}
+.flow span{padding:.25rem .6rem;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+.flow i{color:var(--muted);font-style:normal}
+.start{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.75rem}
+.tile{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:.8rem 1rem;color:var(--ink)}
+.tile:hover{border-color:var(--accent);text-decoration:none;box-shadow:0 2px 8px rgba(31,111,235,.08)}
+.tile b{display:block}.tile small{color:var(--muted);display:block;line-height:1.4;margin-top:.2rem}
+.tile .n{color:var(--accent);font-weight:700;margin-right:.3rem}
+.cathead{display:flex;align-items:baseline;gap:.6rem;margin:1.6rem 0 .6rem}.cathead h2{margin:0}.cathead span{color:var(--muted);font-size:.9rem}
+/* tutorial */
+.crumb{font-size:.88rem;color:var(--muted);margin-bottom:.4rem}
+.meta{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0 1rem}
+.chip{font-size:.82rem;padding:.2rem .65rem;border-radius:99px;background:#f2f4f7;border:1px solid var(--line)}
+.chip b{font-weight:700}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:0 0 1rem}
+ol.steps>li{counter-increment:s;position:relative;padding:.1rem 0 1rem 3rem;margin:0;border-left:2px solid var(--line);margin-left:1rem}
+ol.steps>li:last-child{border-left-color:transparent;padding-bottom:.2rem}
+ol.steps>li::before{content:counter(s);position:absolute;left:-1rem;top:-.05rem;width:2rem;height:2rem;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:grid;place-items:center;font-size:.92rem}
+ol.steps>li>ul{margin:.3rem 0 0;padding-left:1.1rem}ol.steps>li>ul li{margin:.15rem 0}
+.box{border-radius:10px;padding:.7rem 1rem;margin:.8rem 0;border:1px solid}
+.box b.t{display:block;margin-bottom:.15rem}
+.tip{background:var(--ok-soft);border-color:#b9e3c9}.tip b.t{color:var(--ok)}
+.warn{background:var(--warn-soft);border-color:#f2d6a6}.warn b.t{color:var(--warn)}
+.note{background:var(--accent-soft);border-color:#c7dafc}.note b.t{color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin:.4rem 0 1rem}
+th{text-align:left;font-size:.8rem;color:var(--muted);border-bottom:1px solid var(--line);padding:.45rem .55rem}
+td{border-bottom:1px solid var(--line);padding:.45rem .55rem;vertical-align:top}
+td.y{color:var(--ok);font-weight:700}td.n{color:#98a2b3}
+.scroll{overflow-x:auto}
+.badge{display:inline-block;padding:.05rem .5rem;border-radius:99px;font-size:.8rem;font-weight:600;white-space:nowrap}
+.b-pend{background:var(--warn-soft);color:var(--warn)}.b-appr{background:#e6f4ff;color:#0b5cad}.b-act{background:var(--accent-soft);color:var(--accent)}
+.b-test{background:var(--violet-soft);color:var(--violet)}.b-done{background:var(--ok-soft);color:var(--ok)}.b-bad{background:var(--bad-soft);color:var(--bad)}.b-mut{background:#f2f4f7;color:#667085}.b-fix{background:#fff0e6;color:#b54708}
+.pager{display:flex;justify-content:space-between;gap:.75rem;margin-top:1.5rem;flex-wrap:wrap}
+.pager a{flex:1;min-width:200px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:.65rem 1rem;color:var(--ink)}
+.pager a:hover{border-color:var(--accent);text-decoration:none}.pager small{display:block;color:var(--muted)}
+.pager .next{text-align:right}
+.openapp{margin-left:auto}
+.empty{color:var(--muted);padding:1rem;text-align:center}
+mark{background:#fff3a8;padding:0 1px;border-radius:2px}
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr}
+  aside{position:fixed;top:57px;left:0;bottom:0;width:min(320px,86vw);height:auto;z-index:25;transform:translateX(-105%);transition:transform .2s;box-shadow:4px 0 20px rgba(0,0,0,.12)}
+  body.nav-open aside{transform:none}
+  .menu{display:inline-flex}.top .search{display:none}aside .msearch{display:block}
+  .hero{grid-template-columns:1fr}
+  .brand span.t{display:none}
+}
+aside .msearch{display:none;margin:.2rem .3rem .6rem}aside .msearch input{width:100%;padding:.5rem .7rem;border:1px solid #cfd4dc;border-radius:8px;font:inherit}
+@media (prefers-reduced-motion:reduce){aside{transition:none}}
+@media print{.top,aside,.pager{display:none}.wrap{display:block}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="btn menu" id="menu" aria-label="Show tutorials">&#9776;</button>
+  <a class="brand" href="#home"><span class="logo">RH</span><span class="t">Request Hub Guide</span></a>
+  <div class="search"><input type="search" id="q" placeholder="Search the guide, e.g. fix, approve, short name" aria-label="Search the guide"></div>
+  <a class="btn primary" id="back" href="RequestHub.html">&#8592; Back to Request Hub</a>
+</header>
+<div class="wrap">
+  <aside id="side"><div class="msearch"><input type="search" id="q2" placeholder="Search the guide" aria-label="Search the guide"></div><nav id="nav"></nav></aside>
+  <main id="main"></main>
+</div>
+<script>
+{
+/* ---------- tiny helpers for writing tutorials ---------- */
+const ui = t => `<span class="ui">${t}</span>`;          // a button / menu label in the app
+const uib = t => `<span class="ui blue">${t}</span>`;     // a blue (main) button
+const tip = (t, x) => `<div class="box tip"><b class="t">${t}</b>${x}</div>`;
+const warn = (t, x) => `<div class="box warn"><b class="t">${t}</b>${x}</div>`;
+const note = (t, x) => `<div class="box note"><b class="t">${t}</b>${x}</div>`;
+const B = (c, t) => `<span class="badge ${c}">${t}</span>`;
+const APP = 'RequestHub.html';
+
+const CATS = [
+  ['start', 'Getting started', 'Set up the database file, sign in and find your way around'],
+  ['teams', 'Teams and people', 'Create teams, add people, set owners and approvers'],
+  ['projects', 'Projects', 'Request projects, numbers, status and software teams'],
+  ['versions', 'Versions, fixes and requirements', 'Add versions, link fixes, write requirements and measurements'],
+  ['approvals', 'Approvals', 'Approve or reject, one by one or in bulk'],
+  ['talk', 'Discussion and notifications', 'Comment threads, following and notifications'],
+  ['records', 'Log, history and admin', 'Audit log, backups and app settings'],
+  ['help', 'Reference and help', 'Who can do what, all statuses, problems and fixes'],
+];
+
+/* Each tutorial: id, cat, title, desc (one line), who, where, open (app page), body (HTML) */
+const T = [
+/* ================= GETTING STARTED ================= */
+{ id: 'overview', cat: 'start', title: 'How Request Hub works (2-minute overview)', desc: 'Teams, projects, versions, approvals \u2014 the big picture.', who: 'Everyone', where: 'Read first',
+  body: `
+<p>Request Hub is where any team asks the software team for an automation, tool or change \u2014 and where everyone follows it until it is finished.</p>
+<h3>The building blocks</h3>
+<table><tr><th>Thing</th><th>What it is</th><th>Example</th></tr>
+<tr><td><b>Team</b></td><td>A group of people. <b>Business teams</b> request things. <b>Software teams</b> build them (and can also request).</td><td>Finance Operations (<code>FINOPS</code>)</td></tr>
+<tr><td><b>Short name</b></td><td>The team\u2019s unique ID, capital letters only. It starts every project number.</td><td><code>FINOPS</code></td></tr>
+<tr><td><b>Project</b></td><td>One request, owned by one team. Gets a unique number.</td><td><code>FINOPS-000001</code> Invoice automation</td></tr>
+<tr><td><b>Version</b></td><td>A piece of a project that is delivered on its own (v1, v2, v3\u2026). Each has its own requirements, priority, status and discussion.</td><td>v1 Excel export \u00b7 v2 PDF copy \u00b7 v3 Fix of v1</td></tr>
+<tr><td><b>Owner</b></td><td>Manages the team: members and roles. At least one per team.</td><td></td></tr>
+<tr><td><b>Approver</b></td><td>Approves or rejects the team\u2019s requests. At least one per team. Can be the same person as the owner.</td><td></td></tr>
+<tr><td><b>Developer</b></td><td>Any member of a software team that is working on the project.</td><td></td></tr></table>
+<h3>The normal journey of a request</h3>
+<div class="flow"><span>Request project + v1</span><i>\u2192</i><span>Approver approves</span><i>\u2192</i><span>Software team picks it up</span><i>\u2192</i><span>Approver confirms team</span><i>\u2192</i><span>Requirement gathering</span><i>\u2192</i><span>In development</span><i>\u2192</i><span>Testing</span><i>\u2192</i><span>Completed</span></div>
+<p class="mt">Later you add v2, v3\u2026 for new features, updates or fixes. Each new version is approved before work starts, and only <b>one version at a time</b> is worked on (fixes are the exception).</p>
+${note('Nothing is ever deleted', 'Things are archived, rejected, cancelled or deprecated instead. Every sign-in and every change is written to the audit log with the time (stored in UTC, shown in your own time zone).')}` },
+
+{ id: 'first-setup', cat: 'start', title: 'First-time setup (the person who installs it)', desc: 'Save the file, create the database and become admin.', who: 'The first person / IT', where: 'Your computer',
+  body: `
+<ol class="steps">
+<li><b>Put the two files in one folder.</b> Save <code>RequestHub.html</code> and <code>RequestHub-Guide.html</code> side by side. If several people will use the app, use a <b>shared network folder</b> that everyone can open and write to.
+<ul><li>Keep the file names exactly like this, otherwise the Guide and Back buttons cannot find each other.</li></ul></li>
+<li><b>Open the app.</b> Double-click <code>RequestHub.html</code>. It must open in <b>Microsoft Edge</b> or <b>Google Chrome</b>. If it opens in another browser, right-click the file \u203a <b>Open with</b> \u203a Edge.</li>
+<li><b>Create the database file.</b> Click ${ui('Create a new database file\u2026')}. Save it as <code>request-hub-database.json</code> in the same shared folder. Click <b>Save</b>.</li>
+<li><b>Allow access.</b> If the browser asks \u201cAllow this site to edit files?\u201d, click <b>Allow</b> / <b>Save changes</b>.</li>
+<li><b>Create your account.</b> Type your work email, click ${uib('Continue')}, type your full name and click ${uib('Create account and sign in')}.
+<ul><li>The <b>very first account</b> in a new database automatically becomes <b>admin</b>. That should be you.</li></ul></li>
+<li><b>Create your team(s).</b> See <a href="#create-team">Create a team</a>. Add the other owners and approvers.</li>
+<li><b>Tell everyone</b> where the folder is and to follow <a href="#connect">Connect to the database (everyone else)</a>.</li>
+</ol>
+${warn('Only one database file', 'Everyone must open the <b>same</b> database file. If two people create their own files, they will not see each other\u2019s work.')}
+${tip('Backups', 'Ask IT to switch on file versions for the shared folder, or download a backup weekly (see <a href="#backup">Back up and restore</a>).')}` },
+
+{ id: 'connect', cat: 'start', title: 'Connect to the database (everyone else)', desc: 'Open the shared database file the first time and every time after.', who: 'Everyone', where: 'Start screen', open: '#/home',
+  body: `
+<h3>The first time</h3>
+<ol class="steps">
+<li>Open the shared folder and double-click <code>RequestHub.html</code> (in Edge or Chrome).</li>
+<li>Click ${uib('Open existing database file\u2026')}.</li>
+<li>Go to the shared folder, choose <code>request-hub-database.json</code> and click <b>Open</b>.</li>
+<li>When the browser asks to allow editing the file, click <b>Allow</b> (or <b>Edit files</b>). The app needs this to save your work.</li>
+<li>Sign in \u2014 see <a href="#sign-in">Sign in and create your account</a>.</li>
+</ol>
+<h3>Every time after that</h3>
+<ol class="steps">
+<li>Open <code>RequestHub.html</code>.</li>
+<li>Click ${uib('Reconnect to \u201crequest-hub-database.json\u201d')}.</li>
+<li>Click <b>Allow</b> if the browser asks again. Then sign in.</li>
+</ol>
+${tip('Tip', 'Pin the shared folder in File Explorer, or create a desktop shortcut to <code>RequestHub.html</code>, so you can open it in one click.')}
+${note('Trying it out alone?', 'On the start screen open <b>Other options</b> \u203a ' + ui('Use this browser only (for testing)') + '. Data then stays in your browser only and nobody else sees it.')}` },
+
+{ id: 'sign-in', cat: 'start', title: 'Sign in, create your account and sign out', desc: 'Use your work email; change your display name.', who: 'Everyone', where: 'Sign-in screen \u00b7 Settings', open: '#/settings',
+  body: `
+<h3>Sign in</h3>
+<ol class="steps">
+<li>Type your <b>work email</b>, e.g. <code>anna.schmidt@company.com</code>, and click ${uib('Continue')}.</li>
+<li>If you already have an account you go straight to <b>Home</b>.</li>
+<li>If not, you see <b>Create your account</b>: type your full name (e.g. <i>Anna Schmidt</i>) and click ${uib('Create account and sign in')}.
+<ul><li>Typed the wrong email? Click ${ui('Use a different email')}.</li></ul></li>
+</ol>
+<h3>Sign out</h3>
+<ol class="steps"><li>Click ${ui('Sign out')} at the top right. This is recorded in the log.</li></ol>
+<h3>Change your display name</h3>
+<ol class="steps"><li>Open ${ui('Settings')}.</li><li>Under <b>Your profile</b>, change <b>Display name</b> and click ${ui('Save')}.</li></ol>
+${warn('Use only your own email', 'There is no password. Your email is your identity, and every action is recorded under it. Never sign in with someone else\u2019s email.')}
+${note('Added by someone before you signed in?', 'If an owner added your email to a team, you still create your account the normal way with that same email \u2014 you will already be in the team.')}` },
+
+{ id: 'tour', cat: 'start', title: 'Find your way around', desc: 'Top bar, Home page, search, badges and times.', who: 'Everyone', where: 'Every page', open: '#/home',
+  body: `
+<table><tr><th>Top bar item</th><th>What you find there</th></tr>
+<tr><td>${ui('Home')}</td><td>Counters (waiting approvals, unread notifications, your teams, your requests), your teams, latest activity, your projects.</td></tr>
+<tr><td>${ui('Teams')}</td><td>All teams, their owners and approvers. Create a team or ask to join one.</td></tr>
+<tr><td>${ui('Approvals')}</td><td>Everything waiting for <b>you</b> as approver. A red number shows how many.</td></tr>
+<tr><td>${ui('Activity')}</td><td>Your notifications, your own requests and what you follow. A red number shows unread notifications.</td></tr>
+<tr><td>${ui('Log')}</td><td>The audit log of sign-ins and changes.</td></tr>
+<tr><td>${ui('Settings')}</td><td>Your name, database info, backups, and admin settings.</td></tr>
+<tr><td>${ui('Guide')}</td><td>Opens this guide. Use <b>\u2190 Back to Request Hub</b> to return to the page you were on.</td></tr>
+<tr><td>Search box</td><td>Type a project number (<code>FINOPS-000001</code>), a version (<code>FINOPS-000001 v2</code>), a team name or any word from a title, then press <kbd>Enter</kbd>.</td></tr></table>
+<h3>Reading times</h3>
+<p>All times are shown in <b>your computer\u2019s time zone</b>. Hover over any time to see the exact UTC time. The footer at the bottom of every page says which time zone is used.</p>
+<h3>Status colours</h3>
+<p>${B('b-pend', 'Pending approval')} waiting \u00b7 ${B('b-appr', 'Approved')} ready \u00b7 ${B('b-act', 'In development')} being worked on \u00b7 ${B('b-test', 'Testing')} \u00b7 ${B('b-done', 'Completed')} \u00b7 ${B('b-fix', 'Needs fixes')} \u00b7 ${B('b-mut', 'On hold / Deprecated / Cancelled')} \u00b7 ${B('b-bad', 'Rejected')}</p>` },
+
+/* ================= TEAMS ================= */
+{ id: 'create-team', cat: 'teams', title: 'Create a team', desc: 'Name, unique short name and team type.', who: 'Anyone signed in', where: 'Teams \u203a + Create team', open: '#/new-team',
+  body: `
+<ol class="steps">
+<li>Click ${ui('Teams')} in the top bar, then ${uib('+ Create team')} (also on Home).</li>
+<li><b>Team name</b> \u2014 3 to 60 characters, must be unique. Example: <i>Finance Operations</i>.</li>
+<li><b>Team short name</b> \u2014 the team\u2019s unique ID.
+<ul><li>Only capital letters A\u2013Z, 2 to 6 letters (admins can allow longer), no spaces, numbers or symbols.</li>
+<li>Letters are turned into capitals automatically and other characters are removed as you type.</li>
+<li>Example: <code>FINOPS</code> \u2192 projects become <code>FINOPS-000001</code>, <code>FINOPS-000002</code>\u2026</li></ul></li>
+<li><b>Team type</b> \u2014 choose <b>Business team</b> (requests work) or <b>Software / developer team</b> (builds and solves requests; can also request).</li>
+<li><b>Description</b> (optional) \u2014 what the team does.</li>
+<li>Click ${uib('Create team')}. You are now the team\u2019s first <b>owner</b> and <b>approver</b>, and you get notifications for it.</li>
+</ol>
+${warn('Unique names', 'No two teams can have the same name or the same short name. If you see \u201calready used\u201d, pick another or ask to join the existing team.')}
+${tip('Next step', 'Add your colleagues and decide who approves \u2014 see <a href="#add-member">Add members</a> and <a href="#roles">Owners and approvers</a>.')}` },
+
+{ id: 'join-team', cat: 'teams', title: 'Ask to join a team', desc: 'Send a join request that an approver accepts.', who: 'Anyone not in the team', where: 'Teams \u203a team page', open: '#/teams',
+  body: `
+<ol class="steps">
+<li>Click ${ui('Teams')}. Use the filter box to find the team (e.g. type <i>finance</i>).</li>
+<li>Click ${ui('Ask to join')} in the team\u2019s row (or open the team).</li>
+<li>Optionally write why, e.g. <i>I work in accounts payable and will request automations.</i></li>
+<li>Click ${uib('Ask to join this team')}.</li>
+<li>Wait for an <b>approver</b> of that team to accept. You get a notification when it is decided. The Teams list shows ${B('b-pend', 'Join requested')} meanwhile.</li>
+</ol>
+${note('Faster way', 'An owner or approver can simply add you by email \u2014 see <a href="#add-member">Add members</a>.')}` },
+
+{ id: 'add-member', cat: 'teams', title: 'Add members to a team', desc: 'Add people by email, with or without roles.', who: 'Team owners and approvers', where: 'Team page \u203a Members', open: '#/teams',
+  body: `
+<ol class="steps">
+<li>Open the team (${ui('Teams')} \u203a click the team name).</li>
+<li>In <b>Members</b>, find <b>Add member by email</b> and type the email, e.g. <code>lukas.meyer@company.com</code>.</li>
+<li><b>Owners only:</b> tick <b>Owner</b> and/or <b>Approver</b> to give roles right away. Leave both empty for a normal member.</li>
+<li>Click ${ui('Add member')}.</li>
+</ol>
+${note('Not signed in yet?', 'You can add people who have never used the app. They show as \u201c(not signed in yet)\u201d and get access the first time they create their account with that email.')}
+${note('Who can add', 'Owners and approvers can add normal members. Only owners can give owner or approver rights.')}` },
+
+{ id: 'roles', cat: 'teams', title: 'Owners and approvers: give or change roles', desc: 'Several owners and approvers; always at least one of each.', who: 'Team owners', where: 'Team page \u203a Members', open: '#/teams',
+  body: `
+<ol class="steps">
+<li>Open the team page.</li>
+<li>In the <b>Members</b> table, tick or untick the <b>Owner</b> and <b>Approver</b> boxes next to a person. It saves immediately.</li>
+<li>A person can be owner and approver at the same time. A team can have many of each.</li>
+</ol>
+${warn('Always at least one', 'The team must always keep at least one owner and one approver. If you try to untick the last one, you get a message and nothing changes. Give the role to someone else first.')}
+<h3>Hand over the team (e.g. you are leaving)</h3>
+<ol class="steps"><li>Tick <b>Owner</b> and <b>Approver</b> for the new person.</li><li>Untick your own boxes, or click ${ui('Leave team')} on your row.</li></ol>` },
+
+{ id: 'remove-member', cat: 'teams', title: 'Remove a member or leave a team', desc: 'Take someone out, or leave yourself.', who: 'Owners (remove) \u00b7 anyone (leave)', where: 'Team page \u203a Members', open: '#/teams',
+  body: `
+<h3>Remove someone</h3>
+<ol class="steps"><li>Open the team page.</li><li>Click ${ui('Remove')} on the person\u2019s row (owners only) and confirm.</li></ol>
+<h3>Leave a team yourself</h3>
+<ol class="steps"><li>Click ${ui('Leave team')} on your own row and confirm.</li></ol>
+${warn('Last owner / last approver', 'You cannot remove or leave as the last owner or last approver. Make someone else owner/approver first (see <a href="#roles">Owners and approvers</a>).')}
+<p>The removal is logged. The person\u2019s earlier projects, comments and history stay as they are.</p>` },
+
+{ id: 'edit-team', cat: 'teams', title: 'Rename a team or change its short name', desc: 'What happens to existing project numbers.', who: 'Team owners and approvers', where: 'Team page \u203a Edit team details', open: '#/teams',
+  body: `
+<ol class="steps">
+<li>Open the team page and click <b>Edit team details</b> to open it.</li>
+<li>Change <b>Team name</b>, <b>Team short name</b> or <b>Description</b>.</li>
+<li>Click ${uib('Save changes')}. Old and new values are written to the team history.</li>
+</ol>
+${note('Project numbers never change', 'Existing projects keep their number. Example: if <code>FIN</code> becomes <code>FINOPS</code>, <code>FIN-000003</code> stays <code>FIN-000003</code>; the next new project is <code>FINOPS-000004</code> (the counter continues).')}` },
+
+{ id: 'archive-team', cat: 'teams', title: 'Archive or restore a team', desc: 'Hide a team that is no longer used \u2014 nothing is deleted.', who: 'Team owners', where: 'Team page \u203a Edit team details', open: '#/teams',
+  body: `
+<ol class="steps">
+<li>Open the team page \u203a <b>Edit team details</b>.</li>
+<li>Click ${ui('Archive team')} and confirm.</li>
+<li>The team disappears from lists and nobody can request new projects for it. Its projects and history stay readable.</li>
+</ol>
+<h3>Restore</h3>
+<ol class="steps"><li>${ui('Teams')} \u203a tick <b>Show archived</b>.</li><li>Open the team \u203a <b>Edit team details</b> \u203a ${ui('Restore team')}.</li></ol>` },
+
+/* ================= PROJECTS ================= */
+{ id: 'new-project', cat: 'projects', title: 'Request a new project', desc: 'Fill in the project and its first version (v1).', who: 'Members of the team', where: 'Home \u203a + New project request', open: '#/new-project',
+  body: `
+<p>Every project belongs to one team, and only members of that team can request projects for it. The request includes the first version (v1).</p>
+<h3>Part 1 \u2014 the project</h3>
+<ol class="steps">
+<li>Click ${uib('+ New project request')} on Home or on your team page.</li>
+<li><b>Team</b> \u2014 choose the team that will own it (only your teams are listed). The box below shows the number it will get, e.g. <code>FINOPS-000005</code>.</li>
+<li><b>Project title</b> \u2014 short and clear, e.g. <i>Invoice processing automation</i>.</li>
+<li><b>Business goal</b> \u2014 why it is needed, ideally with numbers: <i>We spend ~40 hours a month copying invoices and make 5\u201310 errors.</i></li>
+<li><b>Systems or tools involved</b> (optional) \u2014 e.g. <i>SAP, Excel, Outlook</i>.</li>
+<li><b>Data sensitivity</b> \u2014 Public, Internal, Confidential (customer/financial) or Strictly confidential (personal/HR/legal).</li>
+</ol>
+<h3>Part 2 \u2014 the first version (v1)</h3>
+<ol class="steps">
+<li><b>Version title</b> \u2014 what v1 delivers, e.g. <i>Automatic monthly invoice export to Excel</i>.</li>
+<li><b>Priority</b> \u2014 Low, Medium, High or Critical (Critical = work is blocked or a legal deadline).</li>
+<li><b>Wanted by</b> (optional) \u2014 a date.</li>
+<li><b>Impact</b> \u2014 1 (very low) to 5 (business-critical / company-wide). Each option explains itself.</li>
+<li><b>People affected</b> (optional) \u2014 how many people benefit.</li>
+<li><b>Requirement items</b> \u2014 one or more. See <a href="#requirements">Write good requirement items</a>.</li>
+<li><b>Measurements</b> \u2014 e.g. hours or FTE saved. See <a href="#metrics">Measurements</a>.</li>
+<li><b>Done when\u2026</b> (optional) \u2014 how you will know it works.</li>
+<li>Click ${uib('Submit for approval')}. The project and v1 are ${B('b-pend', 'Pending approval')} until a team approver decides.</li>
+</ol>
+${tip('Red star = required', 'Fields marked with a red * must be filled. The grey line under each field is an example of what to write.')}
+${note('Several projects at once', 'You can submit many projects one after another. The approver can approve them all together \u2014 see <a href="#bulk">Bulk approve</a>.')}` },
+
+{ id: 'numbers', cat: 'projects', title: 'How project numbers work', desc: 'SHORTNAME-000001, per-team counters, more digits.', who: 'Everyone', where: 'Explained',
+  body: `
+<ul>
+<li>A project number is the team short name + a dash + a counter: <code>FINOPS-001022</code>.</li>
+<li><b>Each team has its own counter</b>: <code>FINOPS-000001</code> and <code>HR-000001</code> can both exist.</li>
+<li>The number is given when the request is submitted and <b>never changes</b> \u2014 not when the team is renamed, and not if the project is rejected (numbers are never reused).</li>
+<li>Versions are numbered per project: <code>FINOPS-000001 v1</code>, <code>v2</code>, <code>v3</code>\u2026 Fixes, updates and feature upgrades all get the next normal number.</li>
+<li>The counter has 6 digits by default. An admin can raise it (e.g. to 8) when needed \u2014 only new projects get the longer number. See <a href="#admin-settings">Admin settings</a>.</li>
+</ul>` },
+
+{ id: 'edit-project', cat: 'projects', title: 'Edit project details', desc: 'Change title, goal, systems or sensitivity.', who: 'Requester, team owners/approvers, developers', where: 'Project page \u203a Overview',
+  body: `
+<ol class="steps">
+<li>Open the project (search its number, or click it on Home or the team page).</li>
+<li>In <b>Overview</b>, click <b>Edit project details</b>.</li>
+<li>Change what you need and click ${uib('Save changes')}.</li>
+</ol>
+<p>Old and new values are saved in the <b>Project history</b> at the bottom of the page.</p>
+${tip('Changing what is wanted?', 'For changes to requirements, edit the version instead (<a href="#edit-version">Edit a version</a>) or discuss in the thread so the developers see it.')}` },
+
+{ id: 'project-status', cat: 'projects', title: 'Change a project\u2019s status', desc: 'Move a project along, pause, complete or cancel it.', who: 'Requester, team owners/approvers, developers', where: 'Project page \u203a Status',
+  body: `
+<ol class="steps">
+<li>Open the project. Find the <b>Status</b> box.</li>
+<li>Pick a new status in <b>Change status to</b>.</li>
+<li>Optionally write a <b>Note</b> \u2014 e.g. <i>Paused until month-end close is done.</i> The note appears in the discussion.</li>
+<li>Click ${ui('Update status')}.</li>
+</ol>
+<table><tr><th>Status</th><th>Use it when</th></tr>
+<tr><td>${B('b-appr', 'Approved')}</td><td>Accepted, waiting to start.</td></tr>
+<tr><td>${B('b-act', 'Requirement gathering')}</td><td>Details are being clarified.</td></tr>
+<tr><td>${B('b-act', 'In progress')}</td><td>Being built.</td></tr>
+<tr><td>${B('b-mut', 'On hold')}</td><td>Paused for now.</td></tr>
+<tr><td>${B('b-done', 'Completed')}</td><td>Everything delivered.</td></tr>
+<tr><td>${B('b-mut', 'Cancelled')}</td><td>No longer needed (requester, owners and approvers only).</td></tr></table>
+${note('Automatic changes', 'When a version starts, the project moves along by itself: Approved \u2192 Requirement gathering \u2192 In progress. It never moves backwards automatically.')}
+${note('Not possible while', 'The project is Pending approval or Rejected \u2014 those are decided in Approvals.')}` },
+
+{ id: 'software-team', cat: 'projects', title: 'Assign a software team (pick up a project)', desc: 'Who builds it \u2014 and adding a second team.', who: 'Software team members, requester, team owners/approvers', where: 'Project page \u203a Software teams',
+  body: `
+<h3>A software team picks up a project</h3>
+<ol class="steps">
+<li>Open the approved project.</li>
+<li>Under <b>Software teams</b>, choose your team in <b>Pick up / assign a software team</b>.</li>
+<li>Click ${ui('Request')}. It shows ${B('b-pend', 'Waiting for approval')}.</li>
+<li>An approver of the <b>project\u2019s</b> team confirms it in Approvals. Then it shows ${B('b-act', 'Active')} and everyone in the software team becomes a <b>developer</b> on the project and gets its notifications.</li>
+</ol>
+<h3>Add a second software team</h3>
+<p>By default one team works on a project. To add another, do the same steps \u2014 the list label says <b>Add another software team (needs approval)</b>, and the approver sees it marked as \u201cAdditional software team\u201d.</p>
+<h3>Remove a software team</h3>
+<ol class="steps"><li>Click <b>remove</b> next to the team (project team owners/approvers, or the software team\u2019s owner) and confirm.</li></ol>
+${note('Only after approval', 'A software team can only be requested once the project itself is approved.')}` },
+
+{ id: 'cancel-project', cat: 'projects', title: 'Cancel or reopen a project', desc: 'Stop a request that is no longer needed.', who: 'Requester, team owners and approvers', where: 'Project page \u203a Status',
+  body: `
+<ol class="steps">
+<li>Open the project \u203a <b>Status</b> box.</li>
+<li>Choose ${B('b-mut', 'Cancelled')} and write the reason in <b>Note</b>, e.g. <i>Replaced by the new ERP module.</i></li>
+<li>Click ${ui('Update status')}.</li>
+</ol>
+<p>A cancelled project keeps its number, versions and history. No new versions can be added. To reopen it, choose another status (e.g. Approved) in the same box.</p>` },
+
+/* ================= VERSIONS ================= */
+{ id: 'new-version', cat: 'versions', title: 'Add a new version (update or feature upgrade)', desc: 'Plan the next delivery of a project.', who: 'Team members, requester, developers', where: 'Project page \u203a + New version',
+  body: `
+<ol class="steps">
+<li>Open the project and click ${uib('+ New version')}. (The project must be approved first.)</li>
+<li><b>What kind of version is this?</b>
+<ul><li><b>Update</b> \u2014 change how something works.</li><li><b>Feature upgrade</b> \u2014 add something new.</li><li><b>Fix</b> \u2014 something is broken (see <a href="#fix">Request a fix</a>).</li><li><b>New</b> \u2014 a separate new part, not linked to anything.</li></ul></li>
+<li><b>Linked to version</b> \u2014 for Update and Feature upgrade you can pick the version it builds on (e.g. <i>v1 \u2014 Invoice export</i>). Hidden for New.</li>
+<li>Fill title, priority, impact, requirement items and measurements like in <a href="#new-project">Request a new project</a>.</li>
+<li>Click ${uib('Submit for approval')}. It gets the next number (e.g. v4) and waits for a team approver.</li>
+</ol>
+${note('Queue', 'Approved versions wait as ' + B('b-appr', 'Approved') + ' until the current version is finished \u2014 only one version is worked on at a time. See <a href="#version-status">Move a version through its stages</a>.')}` },
+
+{ id: 'fix', cat: 'versions', title: 'Request a fix for a version', desc: 'Report a problem and link it to the version it fixes.', who: 'Team members, requester, developers', where: 'Project page \u203a + New version \u203a Fix',
+  body: `
+<ol class="steps">
+<li>Open the project \u203a ${uib('+ New version')}.</li>
+<li>Choose <b>Fix</b>.</li>
+<li><b>Linked to version</b> is now required \u2014 choose the broken version, e.g. <i>v1 \u2014 Invoice export (Completed)</i>.</li>
+<li>Title: describe the problem, e.g. <i>Totals row is wrong when there are credit notes</i>.</li>
+<li>Requirement item: <b>How is it done today?</b> = what happens now (the bug). <b>How should it work?</b> = the correct result.</li>
+<li>Set <b>Priority</b> (Critical if work is blocked) and click ${uib('Submit for approval')}.</li>
+</ol>
+<p>The fix gets a normal version number (e.g. v3). Everywhere it is shown, you see <b>Linked to v1</b>, and the v1 page lists <b>Linked to this version: v3 Fix</b>.</p>
+${tip('Fixes can run alongside', 'A fix does not have to wait \u2014 it can be in development while another version is also being worked on.')}
+${note('Small question instead of a fix?', 'If it is just a question or a small clarification, write in the version\u2019s discussion instead.')}` },
+
+{ id: 'requirements', cat: 'versions', title: 'Write good requirement items', desc: 'Today vs. how it should work, plus ideas.', who: 'Anyone writing a request', where: 'Project / version form',
+  body: `
+<p>Each version has one or more <b>requirement items</b> \u2014 one per thing it should do.</p>
+<ol class="steps">
+<li><b>What (short name)</b> \u2014 e.g. <i>Export open invoices</i>.</li>
+<li><b>Need</b> \u2014 <b>Must have</b> or <b>Nice to have</b>.</li>
+<li><b>How is it done today?</b> \u2014 the current way, step by step, with time if you know it: <i>I copy each invoice from SAP into Excel by hand, about 2 hours a day.</i></li>
+<li><b>How should it work?</b> (required) \u2014 the result you expect: <i>One click creates the Excel file with all open invoices.</i></li>
+<li><b>Ideas</b> (optional) \u2014 anything that could help: <i>Could use SAP report ZINV01 as the source.</i></li>
+<li>Click ${ui('+ Add requirement item')} for the next one. Use <b>Remove</b> to delete a row before saving (at least one item must stay).</li>
+</ol>
+${tip('Good items', 'One item = one thing. Be concrete: names of files, systems, fields, how often, who uses it. Attach nothing secret \u2014 the database is a shared file.')}` },
+
+{ id: 'metrics', cat: 'versions', title: 'Measurements: time, FTE, money and more', desc: 'Choose the type first; the boxes adapt.', who: 'Anyone writing a request', where: 'Project / version form \u203a Measurements',
+  body: `
+<ol class="steps">
+<li>In <b>Measurements</b>, use ${ui('+ Hours saved')}, ${ui('+ FTE saved')} or ${ui('+ Other measurement')}.</li>
+<li><b>Measurement name</b> \u2014 e.g. <i>Time spent on invoice export</i>.</li>
+<li><b>Type</b> \u2014 choose it <b>first</b>. The value boxes change to match:</li>
+</ol>
+<table><tr><th>Type</th><th>Input</th><th>Example today \u2192 expected</th></tr>
+<tr><td>Hours</td><td>number (h)</td><td>40 \u2192 4 hours per month</td></tr>
+<tr><td>FTE</td><td>number</td><td>0.3 \u2192 0.05 FTE</td></tr>
+<tr><td>Number</td><td>number + unit</td><td>120 \u2192 0 manual invoices per month</td></tr>
+<tr><td>Percentage</td><td>0\u2013100 %</td><td>8 \u2192 1 % error rate</td></tr>
+<tr><td>Money</td><td>number + unit</td><td>12000 \u2192 1500 EUR per year</td></tr>
+<tr><td>Text</td><td>text</td><td>\u201cManual copy-paste\u201d \u2192 \u201cAutomatic\u201d</td></tr>
+<tr><td>Yes / No</td><td>Yes or No</td><td>No \u2192 Yes (audit-proof)</td></tr>
+<tr><td>Date</td><td>date</td><td>closing done on day 5 \u2192 day 2</td></tr></table>
+<p><b>Today</b> is optional, <b>Expected after</b> is required. For number types the version page shows the change automatically.</p>
+${tip('Which to use', 'Use Hours or FTE for time saved \u2014 approvers compare these most. Add Money or Percentage if you know them.')}` },
+
+{ id: 'edit-version', cat: 'versions', title: 'Edit a version\u2019s requirements', desc: 'Change items, measurements, priority or links.', who: 'Requester, team owners/approvers, developers', where: 'Version page \u203a Edit requirements',
+  body: `
+<ol class="steps">
+<li>Open the version (from the project\u2019s <b>Versions</b> table).</li>
+<li>Click ${ui('Edit requirements')}.</li>
+<li>Change anything: title, type, link, priority, impact, items, measurements, \u201cDone when\u2026\u201d.</li>
+<li>Click ${uib('Save changes')}.</li>
+</ol>
+<p>Every change is recorded in <b>Version history</b> with the old and new value, and people following the version get a notification.</p>
+${note('Not editable', 'Completed, Deprecated and Rejected versions cannot be edited \u2014 create a new version (Update or Fix) instead. v1 always stays type \u201cNew\u201d.')}
+${tip('Tell people why', 'After a bigger change, add a short comment in the discussion so the developers know what changed and why.')}` },
+
+{ id: 'version-status', cat: 'versions', title: 'Move a version through its stages', desc: 'Requirement gathering \u2192 development \u2192 testing \u2192 completed.', who: 'Requester, team owners/approvers, developers', where: 'Version page \u203a Status',
+  body: `
+<ol class="steps">
+<li>Open the version. Find the <b>Status</b> box.</li>
+<li>Pick the new status in <b>Change status to</b> and add a <b>Note</b> if useful (it appears in the discussion).</li>
+<li>Click ${ui('Update status')}.</li>
+</ol>
+<h3>The usual path</h3>
+<div class="flow"><span>Pending approval</span><i>\u2192</i><span>Approved</span><i>\u2192</i><span>Requirement gathering</span><i>\u2192</i><span>In development</span><i>\u2192</i><span>Testing</span><i>\u2192</i><span>Completed</span></div>
+<table class="mt"><tr><th>Status</th><th>Meaning</th></tr>
+<tr><td>${B('b-appr', 'Approved')}</td><td>Approved and waiting its turn.</td></tr>
+<tr><td>${B('b-act', 'Requirement gathering')}</td><td>Clarifying details. <b>Counts as active.</b></td></tr>
+<tr><td>${B('b-act', 'In development')}</td><td>Being built. <b>Counts as active.</b></td></tr>
+<tr><td>${B('b-test', 'Testing')}</td><td>Being tested by the requester. <b>Counts as active.</b></td></tr>
+<tr><td>${B('b-done', 'Completed')}</td><td>Delivered.</td></tr>
+<tr><td>${B('b-fix', 'Needs fixes')}</td><td>Delivered but problems found \u2014 usually followed by a Fix version.</td></tr>
+<tr><td>${B('b-mut', 'On hold')}</td><td>Halted / paused.</td></tr>
+<tr><td>${B('b-mut', 'Deprecated')}</td><td>Replaced or no longer used. <b>Approvers only.</b> Final.</td></tr></table>
+${warn('One version at a time', 'Only one version (other than fixes) can be <b>active</b> (Requirement gathering, In development or Testing). The next one can start only after the active one is <b>Completed</b>, <b>On hold</b>, <b>Needs fixes</b> or <b>Deprecated</b>. Fix versions are allowed to run alongside.')}` },
+
+{ id: 'blocked', cat: 'versions', title: '\u201cIn development\u201d is missing \u2014 why?', desc: 'What to do when you cannot start a version.', who: 'Everyone', where: 'Version page \u203a Status',
+  body: `
+<p>If <b>Requirement gathering</b>, <b>In development</b> and <b>Testing</b> are missing from the list, another version of the same project is already active. The Status box says which one, e.g. <i>v1 is being worked on now (In development)</i>.</p>
+<ol class="steps">
+<li>Click the version it names.</li>
+<li>Finish it (${B('b-done', 'Completed')}), pause it (${B('b-mut', 'On hold')}), mark ${B('b-fix', 'Needs fixes')}, or ask an approver to ${B('b-mut', 'Deprecate')} it.</li>
+<li>Go back to your version \u2014 the active statuses are now available.</li>
+</ol>
+<h3>No status box options at all?</h3>
+<ul><li>The version is still <b>Pending approval</b> \u2192 ask an approver (see <a href="#approve-one">Approve or reject one request</a>).</li>
+<li>You are not the requester, an owner/approver of the team or a developer on the project \u2192 only those can change status.</li>
+<li>The version is Rejected or Deprecated, or the project is Cancelled \u2192 it is closed.</li></ul>` },
+
+/* ================= APPROVALS ================= */
+{ id: 'approve-one', cat: 'approvals', title: 'Approve or reject one request', desc: 'Directly from the project or version page.', who: 'Team approvers', where: 'Approvals \u00b7 project / version page', open: '#/approvals',
+  body: `
+<p>Approvers decide on: <b>new projects</b> (with v1), <b>new versions</b> (updates, feature upgrades, fixes), <b>software teams</b> working on a project, and <b>join requests</b>.</p>
+<h3>From the page itself</h3>
+<ol class="steps">
+<li>Open the project or version. A blue box says <b>Waiting for approval</b>.</li>
+<li>Read the request: business goal, requirement items, measurements.</li>
+<li>Click ${uib('Approve')} \u2014 done. To reject, click ${ui('Reject / bulk\u2026')} (opens Approvals).</li>
+</ol>
+<h3>From Approvals</h3>
+<ol class="steps">
+<li>Click ${ui('Approvals')} (the red number shows how many wait for you).</li>
+<li>Tick the request. Use ${ui('Open')} to read it first if needed.</li>
+<li>To approve: click ${uib('Approve selected')}. A note is optional.</li>
+<li>To reject: write the reason in <b>Note</b> (required), click ${ui('Reject selected')} and confirm.</li>
+</ol>
+<p>The requester gets a notification, and the decision is written into the discussion and the log.</p>
+${note('Join requests', 'Join requests are also decided by approvers. Owners who are not approvers see a reminder on the team page but cannot decide.')}` },
+
+{ id: 'bulk', cat: 'approvals', title: 'Bulk approve or reject', desc: 'Decide on many projects and versions at once.', who: 'Team approvers', where: 'Approvals', open: '#/approvals',
+  body: `
+<ol class="steps">
+<li>Click ${ui('Approvals')}.</li>
+<li>Tick each request you want \u2014 or tick the box in the table header to select <b>all</b>.</li>
+<li>Write one <b>Note</b> if you want (e.g. <i>Approved \u2014 start after month-end</i>). For rejecting, a note is required.</li>
+<li>Click ${uib('Approve selected')} or ${ui('Reject selected')}.</li>
+<li>A message says how many were decided. They move to <b>Recently decided by you</b>.</li>
+</ol>
+${note('Approver of several teams?', 'You see requests from all teams where you are approver in one list; the Team column shows which is which.')}
+${note('Someone was faster', 'If another approver already decided an item, it is skipped \u2014 nothing is decided twice.')}` },
+
+{ id: 'my-requests', cat: 'approvals', title: 'Track your own requests', desc: 'See what is pending, approved or rejected \u2014 and why.', who: 'Everyone', where: 'Activity \u203a My requests', open: '#/activity?tab=requests',
+  body: `
+<ol class="steps">
+<li>Click ${ui('Activity')} \u203a tab <b>My requests</b> (or the \u201cprojects you requested\u201d counter on Home).</li>
+<li>Each row shows the request, status (${B('b-pend', 'Pending')} ${B('b-appr', 'Approved')} ${B('b-bad', 'Rejected')}), the approver\u2019s note and when it was decided.</li>
+</ol>
+${tip('Rejected?', 'Read the note, adjust the request and submit a new version, or ask in the discussion.')}` },
+
+/* ================= TALK ================= */
+{ id: 'comments', cat: 'talk', title: 'Discuss, clarify and reply in threads', desc: 'Comments on every project and version.', who: 'Everyone signed in', where: 'Project / version page \u203a Discussion',
+  body: `
+<h3>Start a new topic</h3>
+<ol class="steps">
+<li>Open the project or version (use the <b>version</b> for questions about its requirements).</li>
+<li>Scroll to <b>Discussion</b>. Write in <b>New comment</b>, e.g. <i>Should the report include invoices on hold? Please confirm by Friday.</i></li>
+<li>Click ${uib('Post comment')}.</li>
+</ol>
+<h3>Reply to a comment</h3>
+<ol class="steps"><li>Click <b>Reply</b> under the comment.</li><li>Write your answer and click ${ui('Send reply')}. Replies are shown indented under the comment.</li></ol>
+<p>Status changes and approval decisions appear in the thread automatically (in grey italics), so the whole story is in one place.</p>
+${tip('Changing a requirement?', 'Agree in the thread first, then update it with <a href="#edit-version">Edit requirements</a> so the version always shows the latest agreement.')}
+${note('Comments are permanent', 'Comments cannot be edited or deleted. Write a follow-up comment to correct something.')}` },
+
+{ id: 'follow', cat: 'talk', title: 'Choose what you get notified about', desc: 'The \u201cNotify me\u201d box on teams, projects and versions.', who: 'Everyone', where: 'Team / project / version page \u00b7 Activity \u203a What I follow', open: '#/activity?tab=following',
+  body: `
+<ol class="steps">
+<li>Open a team, project or version.</li>
+<li>Tick <b>Notify me</b> (top right) to follow it; untick to stop. It turns green when on.</li>
+</ol>
+<table><tr><th>Follow a\u2026</th><th>You are notified about</th></tr>
+<tr><td>Team</td><td>Everything in the team: members, all its projects and versions.</td></tr>
+<tr><td>Project</td><td>The project and all its versions, comments and status changes.</td></tr>
+<tr><td>Version</td><td>Only that version.</td></tr></table>
+<h3>You follow automatically when you\u2026</h3>
+<ul><li>create a team, are added to one or your join request is approved (team);</li><li>request a project or request a software team for it (project);</li><li>request a version (version);</li><li>comment on something (that project or version);</li><li>your software team is approved for a project (project).</li></ul>
+<h3>See and manage everything you follow</h3>
+<ol class="steps"><li>${ui('Activity')} \u203a <b>What I follow</b>. Untick <b>Notify me</b> on any row.</li></ol>
+${note('Always notified', 'You are always told when something is done <b>to you</b> \u2014 e.g. you were added to a team, or your request was approved or rejected.')}` },
+
+{ id: 'notifications', cat: 'talk', title: 'Read your notifications', desc: 'Unread items, mark all as read.', who: 'Everyone', where: 'Activity \u203a Notifications', open: '#/activity',
+  body: `
+<ol class="steps">
+<li>The red number on ${ui('Activity')} shows unread notifications.</li>
+<li>Click ${ui('Activity')}. Unread items have a blue edge. Each shows who did what and when.</li>
+<li>Click an item to go to the team, project or version.</li>
+<li>Click ${ui('Mark all as read')} when done.</li>
+</ol>
+<p>The latest six are also on Home under <b>Latest for you</b>. Your own actions are never shown as notifications.</p>
+${note('No emails yet', 'Notifications are shown inside the app only. Open the app regularly or keep it open in a tab \u2014 it checks for changes every few seconds.')}` },
+
+/* ================= RECORDS ================= */
+{ id: 'audit-log', cat: 'records', title: 'Use the audit log', desc: 'Who did what, when \u2014 sign-ins included.', who: 'Everyone (own actions) \u00b7 owners/approvers (their teams) \u00b7 admins (all)', where: 'Log', open: '#/log',
+  body: `
+<ol class="steps">
+<li>Click ${ui('Log')}.</li>
+<li>Choose what to see:
+<ul><li><b>My own actions</b> \u2014 everyone.</li><li><b>Team: \u2026</b> \u2014 every team where you are owner or approver.</li><li><b>Everything (admin)</b> \u2014 admins see all, including every sign-in and sign-out.</li></ul></li>
+<li>Type in the filter box to narrow it, e.g. <code>FINOPS-000001</code>, <i>approved</i> or an email. Click ${ui('Filter')}.</li>
+<li>Click <b>details</b> on a row to see the old and new values of a change.</li>
+</ol>
+<p>The first column is your local time with seconds; hover it to see UTC. The log cannot be edited.</p>` },
+
+{ id: 'history', cat: 'records', title: 'See the history of one team, project or version', desc: 'Every change on that item, newest first.', who: 'Everyone (projects, versions) \u00b7 owners/approvers (team)', where: 'Bottom of each page',
+  body: `
+<ol class="steps">
+<li>Open the project, version or team.</li>
+<li>Scroll to the bottom and click <b>Project history</b>, <b>Version history</b> or <b>Team history</b>.</li>
+<li>Click <b>details</b> on a row to compare old and new values (for example a changed requirement item).</li>
+</ol>` },
+
+{ id: 'backup', cat: 'records', title: 'Back up and restore the database', desc: 'Download a copy; bring an old copy back.', who: 'Everyone (backup) \u00b7 admin/IT (restore)', where: 'Settings \u203a Database', open: '#/settings',
+  body: `
+<h3>Make a backup</h3>
+<ol class="steps">
+<li>${ui('Settings')} \u203a <b>Database</b> \u203a ${ui('Download backup copy')}.</li>
+<li>A file like <code>request-hub-backup-2026-12-02-10-30.json</code> is saved in your Downloads. Keep it somewhere safe.</li>
+</ol>
+<h3>Restore a backup for everyone</h3>
+<ol class="steps">
+<li>Ask everyone to close Request Hub.</li>
+<li>In the shared folder, rename the current file to e.g. <code>request-hub-database-OLD.json</code> (do not delete it).</li>
+<li>Copy the backup into the folder and rename it to <code>request-hub-database.json</code>.</li>
+<li>Everyone opens the app and uses ${ui('Open existing database file\u2026')} to choose it again.</li>
+</ol>
+${warn('Restoring loses later changes', 'Everything done after the backup was made is not in the backup. Keep the OLD file in case you need to look something up.')}
+${tip('Just look at an old copy', 'You can open a backup yourself with ' + ui('Switch database file') + ' \u203a ' + ui('Open existing database file\u2026') + ' \u2014 but remember to switch back, or your changes go into the backup file.')}` },
+
+{ id: 'switch-db', cat: 'records', title: 'Switch to another database file', desc: 'Disconnect and open a different file.', who: 'Everyone', where: 'Settings \u203a Database', open: '#/settings',
+  body: `
+<ol class="steps">
+<li>${ui('Settings')} \u203a <b>Database</b> \u203a ${ui('Switch database file')} and confirm.</li>
+<li>Choose ${ui('Open existing database file\u2026')} (or create a new one).</li>
+</ol>
+<p>The footer of every page always shows which database file you are using.</p>` },
+
+{ id: 'admin-settings', cat: 'records', title: 'Admin: project number digits and short name length', desc: 'Make room for more projects or longer short names.', who: 'Admins', where: 'Settings \u203a App settings', open: '#/settings',
+  body: `
+<ol class="steps">
+<li>${ui('Settings')} \u203a <b>App settings (admin)</b>.</li>
+<li><b>Digits in project numbers</b> \u2014 3 to 12. Example: 8 makes new projects <code>FINOPS-00000123</code>. You cannot go lower than the longest number already used.</li>
+<li><b>Max length of team short names</b> \u2014 up to 12. You cannot go below the longest short name already in use.</li>
+<li>Click ${uib('Save settings')}.</li>
+</ol>
+${note('Existing numbers stay', 'Changing digits only affects new projects. Existing project numbers never change.')}` },
+
+{ id: 'admins', cat: 'records', title: 'Admin: add or remove admins', desc: 'Admins see the full log and change settings.', who: 'Admins', where: 'Settings \u203a Admins', open: '#/settings',
+  body: `
+<ol class="steps">
+<li>The person must have signed in at least once.</li>
+<li>${ui('Settings')} \u203a <b>Admins</b> \u203a type their email in <b>Add admin by email</b> \u203a ${ui('Make admin')}.</li>
+<li>To remove one, click <b>remove</b> next to the email and confirm. There must always be at least one admin.</li>
+</ol>
+<p>Admins can: see the complete audit log, change app settings and manage admins. Admin does <b>not</b> make someone an approver \u2014 that is set per team.</p>` },
+
+/* ================= HELP ================= */
+{ id: 'permissions', cat: 'help', title: 'Who can do what (cheat sheet)', desc: 'All roles and rights in one table.', who: 'Everyone', where: 'Reference',
+  body: `
+<div class="scroll"><table>
+<tr><th>Action</th><th>Any user</th><th>Team member</th><th>Requester</th><th>Developer</th><th>Team approver</th><th>Team owner</th></tr>
+${[
+  ['Create a team', 1, 1, 1, 1, 1, 1],
+  ['Ask to join a team', 1, 0, 0, 0, 0, 0],
+  ['Add normal members', 0, 0, 0, 0, 1, 1],
+  ['Give owner / approver roles, remove members', 0, 0, 0, 0, 0, 1],
+  ['Edit team name / short name', 0, 0, 0, 0, 1, 1],
+  ['Archive / restore team', 0, 0, 0, 0, 0, 1],
+  ['Request a project for the team', 0, 1, 1, 0, 1, 1],
+  ['Add a version', 0, 1, 1, 1, 1, 1],
+  ['Edit project / version details', 0, 0, 1, 1, 1, 1],
+  ['Change project / version status', 0, 0, 1, 1, 1, 1],
+  ['Cancel a project', 0, 0, 1, 0, 1, 1],
+  ['Deprecate a version', 0, 0, 0, 0, 1, 0],
+  ['Approve / reject (also in bulk)', 0, 0, 0, 0, 1, 0],
+  ['Request a software team', 0, 0, 1, 1, 1, 1],
+  ['Comment, reply, follow', 1, 1, 1, 1, 1, 1],
+  ['See team history and team log', 0, 0, 0, 0, 1, 1],
+].map(r => `<tr><td>${r[0]}</td>${r.slice(1).map(x => x ? '<td class="y">\u2713</td>' : '<td class="n">\u2013</td>').join('')}</tr>`).join('')}
+</table></div>
+<p class="mt"><b>Requester</b> = who submitted the project. <b>Developer</b> = member of a software team that is active on the project (members of the software team can also request to pick it up). <b>Admins</b> additionally see the whole log and change settings. One person can hold several roles.</p>` },
+
+{ id: 'statuses', cat: 'help', title: 'All statuses explained', desc: 'Projects, versions, software teams and approvals.', who: 'Everyone', where: 'Reference',
+  body: `
+<h3>Project statuses</h3>
+<table><tr><th>Status</th><th>Meaning</th><th>Set by</th></tr>
+<tr><td>${B('b-pend', 'Pending approval')}</td><td>Just requested.</td><td>Automatic</td></tr>
+<tr><td>${B('b-appr', 'Approved')}</td><td>Accepted.</td><td>Approver</td></tr>
+<tr><td>${B('b-act', 'Requirement gathering')}</td><td>Clarifying.</td><td>People on the project, or automatic</td></tr>
+<tr><td>${B('b-act', 'In progress')}</td><td>Being built.</td><td>People on the project, or automatic</td></tr>
+<tr><td>${B('b-mut', 'On hold')}</td><td>Paused.</td><td>People on the project</td></tr>
+<tr><td>${B('b-done', 'Completed')}</td><td>Done.</td><td>People on the project</td></tr>
+<tr><td>${B('b-mut', 'Cancelled')}</td><td>Not needed anymore.</td><td>Requester, owner, approver</td></tr>
+<tr><td>${B('b-bad', 'Rejected')}</td><td>Not accepted (with reason).</td><td>Approver</td></tr></table>
+<h3>Version statuses</h3>
+<table><tr><th>Status</th><th>Meaning</th><th>Active?</th></tr>
+<tr><td>${B('b-pend', 'Pending approval')}</td><td>Waiting for an approver.</td><td>No</td></tr>
+<tr><td>${B('b-appr', 'Approved')}</td><td>Approved, waiting its turn.</td><td>No</td></tr>
+<tr><td>${B('b-act', 'Requirement gathering')}</td><td>Clarifying details.</td><td><b>Yes</b></td></tr>
+<tr><td>${B('b-act', 'In development')}</td><td>Being built.</td><td><b>Yes</b></td></tr>
+<tr><td>${B('b-test', 'Testing')}</td><td>Being tested.</td><td><b>Yes</b></td></tr>
+<tr><td>${B('b-done', 'Completed')}</td><td>Delivered.</td><td>No</td></tr>
+<tr><td>${B('b-fix', 'Needs fixes')}</td><td>Delivered with problems.</td><td>No</td></tr>
+<tr><td>${B('b-mut', 'On hold')}</td><td>Halted / paused.</td><td>No</td></tr>
+<tr><td>${B('b-mut', 'Deprecated')}</td><td>Replaced / retired (approver only, final).</td><td>No</td></tr>
+<tr><td>${B('b-bad', 'Rejected')}</td><td>Not approved (final).</td><td>No</td></tr></table>
+<p>Only one non-fix version per project can be active at a time.</p>
+<h3>Software teams on a project</h3>
+<p>${B('b-pend', 'Waiting for approval')} \u2192 ${B('b-act', 'Active')} (or rejected / removed).</p>` },
+
+{ id: 'together', cat: 'help', title: 'Working with many people at the same time', desc: 'How saving and updates work in a shared file.', who: 'Everyone', where: 'Explained',
+  body: `
+<ul>
+<li>Every time you save, the app first reads the latest file, applies your change, checks all rules again and then saves. So you never overwrite someone else\u2019s earlier change.</li>
+<li>The app checks for changes from others about every <b>8 seconds</b> and updates the page by itself.</li>
+<li>If you are typing in a form when others change something, a yellow bar appears: <b>Someone else made changes</b> ${ui('Load latest')}. Finish and save your form first \u2014 your save always goes into the latest data.</li>
+<li>If two people press save in exactly the same second, one change can very rarely be lost. Just check the page and repeat it if needed.</li>
+<li>If something was just decided by someone else (e.g. an approval), you get a clear message instead of a double decision.</li>
+</ul>` },
+
+{ id: 'troubleshooting', cat: 'help', title: 'Problems and how to fix them', desc: 'Common messages and what to do.', who: 'Everyone', where: 'Help',
+  body: `
+<table>
+<tr><th>You see\u2026</th><th>What to do</th></tr>
+<tr><td>\u201cThis browser cannot save to a file\u201d</td><td>Open <code>RequestHub.html</code> in <b>Edge</b> or <b>Chrome</b> (right-click \u203a Open with).</td></tr>
+<tr><td>The <b>Reconnect</b> button does nothing or fails</td><td>The file was moved or renamed. Use ${ui('Open existing database file\u2026')} and pick it again.</td></tr>
+<tr><td>\u201cThis file is not a Request Hub database\u201d</td><td>You picked the wrong .json file. Choose <code>request-hub-database.json</code>.</td></tr>
+<tr><td>\u201cCould not save\u201d or access denied</td><td>You may not have write rights to the shared folder, or the network is gone. Check the folder in File Explorer; ask IT for write access.</td></tr>
+<tr><td>\u201cNo account found for this email\u201d</td><td>Check the spelling. If it is right, create your account (see <a href="#sign-in">Sign in</a>).</td></tr>
+<tr><td>Signed up with a typo in the email</td><td>Create a new account with the correct email and ask an owner to add it to your teams. The old account cannot be deleted but is simply not used.</td></tr>
+<tr><td>I cannot see ${uib('+ New project request')} on a team</td><td>You are not a member \u2014 <a href="#join-team">ask to join</a>. Archived teams also cannot get new projects.</td></tr>
+<tr><td>I cannot see ${uib('+ New version')}</td><td>The project is still pending, rejected or cancelled, or you are not involved in it.</td></tr>
+<tr><td>Status option missing</td><td>See <a href="#blocked">\u201cIn development\u201d is missing</a>.</td></tr>
+<tr><td>\u201cA team must always have at least one owner/approver\u201d</td><td>Give the role to someone else first.</td></tr>
+<tr><td>\u201cShort name must be \u2026 capital letters\u201d</td><td>Use only A\u2013Z, no spaces or numbers, within the allowed length.</td></tr>
+<tr><td>Guide / Back button shows \u201cfile not found\u201d</td><td>Both files must be in the <b>same folder</b> and named exactly <code>RequestHub.html</code> and <code>RequestHub-Guide.html</code>.</td></tr>
+<tr><td>Someone made a change I don\u2019t recognise</td><td>Check the <a href="#audit-log">audit log</a> or the item\u2019s history: it shows who, when, old and new value.</td></tr>
+</table>` },
+];
+
+/* ---------- rendering ---------- */
+const byCat = c => T.filter(t => t.cat === c);
+const numOf = id => T.findIndex(t => t.id === id) + 1;
+const $ = id => document.getElementById(id);
+let query = '';
+
+function strip(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent || ''; }
+const TEXT = Object.fromEntries(T.map(t => [t.id, (t.title + ' ' + t.desc + ' ' + strip(t.body)).toLowerCase()]));
+function matches(t) { return !query || query.split(/\s+/).every(w => TEXT[t.id].includes(w)); }
+
+function renderNav(cur) {
+  $('nav').innerHTML = `<a class="home ${cur === 'home' ? 'on' : ''}" href="#home">All tutorials</a>` +
+    CATS.map(([c, name]) => {
+      const list = byCat(c).filter(matches);
+      if (!list.length) return '';
+      return `<div class="cat">${name}</div>` + list.map(t => `<a href="#${t.id}" class="${t.id === cur ? 'on' : ''}"><span class="n">${numOf(t.id)}</span><span>${t.title}</span></a>`).join('');
+    }).join('') + (T.some(matches) ? '' : '<div class="empty">No tutorial matches.</div>');
+}
+
+function renderHome() {
+  const hits = T.filter(matches);
+  $('main').innerHTML = `
+  <section class="card hero">
+    <div><h1>Request Hub step-by-step guide</h1>
+      <p>${T.length} short tutorials covering everything in the app \u2014 from setting up the database to bulk approvals and fixes. Pick one below or from the list on the left.</p>
+      <div class="start"><a class="btn primary" href="#overview">Start here: how it works</a><a class="btn" href="#first-setup">First-time setup</a><a class="btn" href="#new-project">Request a project</a></div></div>
+    <div><div class="flow"><span>Team</span><i>\u2192</i><span>Project</span><i>\u2192</i><span>v1</span><i>\u2192</i><span>Approve</span><i>\u2192</i><span>Build</span><i>\u2192</i><span>v2, v3\u2026</span></div>
+      <p class="mt" style="color:var(--muted);font-size:.92rem">Every request belongs to a team, gets a number like <code>FINOPS-000001</code>, and is delivered version by version.</p></div>
+  </section>
+  ${query ? `<p>${hits.length} tutorial(s) match \u201c${esc(query)}\u201d. <a href="#home" id="clear">Clear search</a></p>` : ''}
+  ${CATS.map(([c, name, sub]) => {
+    const list = byCat(c).filter(matches);
+    if (!list.length) return '';
+    return `<div class="cathead"><h2>${name}</h2><span>${sub}</span></div><div class="grid">${list.map(t => `<a class="tile" href="#${t.id}"><b><span class="n">${numOf(t.id)}</span>${t.title}</b><small>${t.desc}</small></a>`).join('')}</div>`;
+  }).join('')}`;
+}
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+function renderTutorial(t) {
+  const i = T.indexOf(t), prev = T[i - 1], next = T[i + 1];
+  const cat = CATS.find(c => c[0] === t.cat);
+  let body = t.body;
+  $('main').innerHTML = `
+  <article class="card">
+    <div class="crumb"><a href="#home">All tutorials</a> \u203a ${cat[1]}</div>
+    <h1>${numOf(t.id)}. ${t.title}</h1>
+    <div class="meta"><span class="chip"><b>Who:</b> ${t.who}</span><span class="chip"><b>Where:</b> ${t.where}</span>
+      ${t.open ? `<a class="btn openapp" href="${APP}${t.open}" data-open>Open this in Request Hub \u2197</a>` : ''}</div>
+    ${body}
+  </article>
+  <nav class="pager">${prev ? `<a href="#${prev.id}"><small>\u2190 Previous</small>${prev.title}</a>` : '<span></span>'}${next ? `<a class="next" href="#${next.id}"><small>Next \u2192</small>${next.title}</a>` : '<span></span>'}</nav>`;
+}
+
+function render() {
+  const id = (location.hash || '#home').slice(1);
+  const t = T.find(x => x.id === id);
+  if (t) renderTutorial(t); else renderHome();
+  renderNav(t ? t.id : 'home');
+  document.body.classList.remove('nav-open');
+  const on = document.querySelector('#nav a.on'); if (on && on.scrollIntoViewIfNeeded) on.scrollIntoViewIfNeeded(false);
+  document.title = (t ? t.title + ' \u00b7 ' : '') + 'Request Hub Guide';
+}
+
+/* ---------- back to the app, on the page you came from ---------- */
+function backHref() {
+  let h = '';
+  try { h = sessionStorage.getItem('rh-return') || ''; } catch (e) { }
+  return APP + (h.startsWith('#/') ? h : '#/home');
+}
+$('back').href = backHref();
+
+/* ---------- events ---------- */
+function onSearch(v) {
+  query = v.trim().toLowerCase();
+  $('q').value = v; $('q2').value = v;
+  if (location.hash && location.hash !== '#home' && query) location.hash = '#home'; else render();
+}
+$('q').addEventListener('input', e => onSearch(e.target.value));
+$('q2').addEventListener('input', e => onSearch(e.target.value));
+$('menu').addEventListener('click', () => document.body.classList.toggle('nav-open'));
+document.addEventListener('click', e => {
+  if (e.target.id === 'clear') { e.preventDefault(); onSearch(''); location.hash = '#home'; }
+  if (e.target.closest('[data-open]')) { try { sessionStorage.setItem('rh-return', e.target.closest('[data-open]').getAttribute('href').slice(APP.length)); } catch (_) { } }
+});
+window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+render();
+}
+</script>
+</body>
+</html>
