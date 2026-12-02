@@ -864,7 +864,7 @@ function shell(r, body) {
   return `
   <header class="top">
     <a class="brand" href="#/home"><span class="logo">RH</span><span>${APP_NAME}</span></a>
-    <nav>${nav('home', 'Home')}${nav('teams', 'Teams')}${nav('approvals', 'Approvals', pend)}${nav('activity', 'Activity', unread)}${nav('log', 'Log')}${nav('settings', 'Settings')}</nav>
+    <nav>${nav('home', 'Home')}${nav('teams', 'Teams')}${nav('approvals', 'Approvals', pend)}${nav('activity', 'Activity', unread)}${nav('log', 'Log')}${nav('settings', 'Settings')}<a href="RequestHub-Guide.html" target="_blank" rel="noopener" title="Open the guide in a new tab">Guide</a></nav>
     <form class="search" data-form="search"><input type="search" name="q" placeholder="Search e.g. FIN-000012 or invoice" value="${esc(r.name === 'search' ? r.q.get('q') || '' : '')}" aria-label="Search"></form>
     <div class="who"><span title="${esc(u.email)}">${esc(u.name)}</span><button class="link" data-act="logout">Sign out</button></div>
   </header>
@@ -877,25 +877,79 @@ function shell(r, body) {
    CONNECT + LOGIN
    ============================================================ */
 const FS_OK = 'showOpenFilePicker' in window;
+const DIR_OK = 'showDirectoryPicker' in window;
+const DB_FILE = 'request-hub-database.json';
+/* The folder this page was opened from, e.g. E:\RequestHub or \\server\share\RequestHub (null when not opened as a file). */
+const HERE = (() => {
+  try {
+    if (location.protocol !== 'file:') return null;
+    const p = decodeURIComponent(location.pathname).replace(/\/[^/]*$/, '');
+    if (location.host) return '\\\\' + location.host + p.replace(/\//g, '\\');
+    if (/^\/[A-Za-z]:/.test(p)) return p.slice(1).replace(/\//g, '\\') + (p.length === 3 ? '\\' : '');
+    return p || '/';
+  } catch { return null; }
+})();
+const HERE_NAME = HERE ? HERE.split(/[\\/]/).filter(Boolean).pop() : null;
+
+/** What we connected to last time: { kind: 'dir', handle, path } (a folder) or { kind: 'file', handle } (one chosen file). */
+async function savedSource() {
+  try {
+    const s = await idb.get('source'); if (s) return s;
+    const h = await idb.get('handle'); return h ? { kind: 'file', handle: h } : null;   // older versions saved only a file
+  } catch { return null; }
+}
+/** Use request-hub-database.json in this folder; create it when it is not there yet. */
+async function openFolder(dir, path) {
+  let fh, created = false;
+  try { fh = await dir.getFileHandle(DB_FILE); }
+  catch (e) {
+    if (e.name !== 'NotFoundError') throw e;
+    fh = await dir.getFileHandle(DB_FILE, { create: true }); created = true;
+  }
+  await idb.set('source', { kind: 'dir', handle: dir, path: path || null });
+  const st = new FileStore(fh); st.name = `${dir.name} › ${DB_FILE}`;
+  const ok = await connect(st);
+  if (ok && created) toast(`No database was found, so a new one was created: ${DB_FILE} in “${dir.name}”.`);
+  return ok;
+}
 async function renderConnect() {
-  let saved = null;
-  try { saved = FS_OK ? await idb.get('handle') : null; } catch { }
+  const saved = FS_OK ? await savedSource() : null;
+  const savedDir = saved && saved.kind === 'dir' ? saved : null;
+  const sameFolder = !!savedDir && (!HERE || !savedDir.path || savedDir.path === HERE);
+  // Opened before from this folder and the browser still allows access: connect without asking.
+  if (sameFolder && !S.noAuto && !S.autoTried) {
+    S.autoTried = true;
+    try {
+      if (await savedDir.handle.queryPermission({ mode: 'readwrite' }) === 'granted') {
+        $app().innerHTML = `<div class="center"><p class="muted">Opening the database in “${esc(savedDir.handle.name)}”…</p></div>`;
+        if (await openFolder(savedDir.handle, savedDir.path)) return;
+      }
+    } catch (e) { console.warn('auto-connect', e); }
+  }
+  const where = HERE ? `<div class="example">When the browser asks, choose the folder this page is in:<br><b class="code">${esc(HERE)}</b><br>The app then uses <b>${DB_FILE}</b> in that folder, or creates it if it is not there yet.</div>` : '';
   $app().innerHTML = `
   <div class="center"><div class="card narrow">
     <div class="brand big"><span class="logo">RH</span><span>${APP_NAME}</span></div>
     <p class="lead">Software & automation requests — one place for teams, projects, versions, approvals and discussion.</p>
-    <h3>Connect to the database file</h3>
-    <p class="muted">All data is kept in one <b>.json</b> database file. Put it in a <b>shared network folder</b> so everyone uses the same file, or on your own laptop if only you use it.</p>
-    ${FS_OK ? `
-      ${saved ? `<button class="btn primary block" data-act="reconnect">Reconnect to “${esc(saved.name)}”</button>` : ''}
-      <button class="btn ${saved ? '' : 'primary'} block" data-act="open-db">Open existing database file…</button>
-      <button class="btn block" data-act="new-db">Create a new database file…</button>
-      <div class="example">First time? Click “Create a new database file”, name it e.g. <b>request-hub-database.json</b> and save it in the shared folder. Everyone else then uses “Open existing database file”.</div>
+    <h3>Connect to the database</h3>
+    <p class="muted">All data is kept in one file, <b>${DB_FILE}</b>, in the same folder as this page. Put the folder on a <b>shared network drive</b> so everyone uses the same data.</p>
+    ${FS_OK && DIR_OK ? `
+      ${sameFolder
+        ? `<button class="btn primary block" data-act="reconnect">Continue with the database in “${esc(savedDir.handle.name)}”</button>
+           <div class="example">The browser needs you to confirm access once per visit. Tip: choose <b>Allow on every visit</b> if it offers it.</div>`
+        : `${savedDir ? `<div class="warn">This page is in a different folder than last time. Choose its folder again.</div>` : ''}
+           <button class="btn primary block" data-act="pick-folder">Use the Request Hub folder…</button>${where}`}
+      ${saved && saved.kind === 'file' ? `<button class="btn block" data-act="reconnect">Reconnect to “${esc(saved.handle.name)}”</button>` : ''}
     ` : `<div class="warn">This browser cannot save to a file. Please open this page in <b>Microsoft Edge</b> or <b>Google Chrome</b>. You can still try it out in browser-only mode below.</div>`}
     <details class="mt"><summary>Other options</summary>
+      ${FS_OK ? `
+      ${sameFolder ? `<button class="btn block" data-act="pick-folder">Choose a different folder…</button>` : ''}
+      <button class="btn block" data-act="open-db">Open a database file from somewhere else…</button>
+      <button class="btn block" data-act="new-db">Create a database file somewhere else…</button>` : ''}
       <button class="btn block" data-act="browser-db">Use this browser only (for testing)</button>
-      <div class="example">Data stays inside this browser on this computer only. You can download it later in Settings.</div>
+      <div class="example">Browser-only data stays inside this browser on this computer. You can download it later in Settings.</div>
     </details>
+    <p class="muted small mt">New here? <a href="RequestHub-Guide.html" target="_blank" rel="noopener">Read the guide</a> — it walks you through setting up the database.</p>
   </div></div>`;
 }
 async function connect(store) {
@@ -906,7 +960,8 @@ async function connect(store) {
     const sess = JSON.parse(sessionStorage.getItem('rh-session') || 'null');
     if (sess && Q.user(db, sess.userId)) S.me = sess.userId;
     render();
-  } catch (e) { console.error(e); toast(e instanceof UserError ? e.message : 'Could not open the file: ' + e.message, 'err'); }
+    return true;
+  } catch (e) { console.error(e); toast(e instanceof UserError ? e.message : 'Could not open the file: ' + e.message, 'err'); return false; }
 }
 const pickerOpts = { types: [{ description: 'Request Hub database', accept: { 'application/json': ['.json'] } }] };
 
@@ -1488,12 +1543,25 @@ function pSearch(r) {
    EVENTS
    ============================================================ */
 const acts = {
-  async 'open-db'() { try { const [h] = await window.showOpenFilePicker(pickerOpts); await idb.set('handle', h); connect(new FileStore(h)); } catch (e) { if (e.name !== 'AbortError') toast(e.message, 'err'); } },
-  async 'new-db'() { try { const h = await window.showSaveFilePicker({ ...pickerOpts, suggestedName: 'request-hub-database.json' }); await idb.set('handle', h); const st = new FileStore(h); await st.write(newDb()); connect(st); } catch (e) { if (e.name !== 'AbortError') toast(e.message, 'err'); } },
+  async 'pick-folder'() {
+    try {
+      const dir = await window.showDirectoryPicker({ id: 'request-hub', mode: 'readwrite' });
+      if (HERE_NAME && dir.name !== HERE_NAME && !confirm(`You chose the folder “${dir.name}”, but this page is in:\n${HERE}\n\nUse “${dir.name}” for the database anyway?`)) return;
+      S.noAuto = false;
+      await openFolder(dir, HERE);
+    } catch (e) { if (e.name !== 'AbortError') toast('Could not use that folder: ' + e.message, 'err'); }
+  },
+  async 'open-db'() { try { const [h] = await window.showOpenFilePicker(pickerOpts); await idb.set('source', { kind: 'file', handle: h }); S.noAuto = false; connect(new FileStore(h)); } catch (e) { if (e.name !== 'AbortError') toast(e.message, 'err'); } },
+  async 'new-db'() { try { const h = await window.showSaveFilePicker({ ...pickerOpts, suggestedName: DB_FILE }); await idb.set('source', { kind: 'file', handle: h }); S.noAuto = false; const st = new FileStore(h); await st.write(newDb()); connect(st); } catch (e) { if (e.name !== 'AbortError') toast(e.message, 'err'); } },
   async reconnect() {
-    const h = await idb.get('handle'); if (!h) return;
-    try { let perm = await h.queryPermission({ mode: 'readwrite' }); if (perm !== 'granted') perm = await h.requestPermission({ mode: 'readwrite' }); if (perm !== 'granted') return toast('Permission to the file was not given.', 'err'); connect(new FileStore(h)); }
-    catch (e) { toast('Could not reopen the file. Use “Open existing database file”. (' + e.message + ')', 'err'); }
+    const s = await savedSource(); if (!s) return;
+    try {
+      let perm = await s.handle.queryPermission({ mode: 'readwrite' });
+      if (perm !== 'granted') perm = await s.handle.requestPermission({ mode: 'readwrite' });
+      if (perm !== 'granted') return toast('Access was not allowed, so the database cannot be opened.', 'err');
+      S.noAuto = false;
+      if (s.kind === 'dir') await openFolder(s.handle, s.path); else await connect(new FileStore(s.handle));
+    } catch (e) { toast('Could not reopen the database. Choose the folder again under “Other options”. (' + e.message + ')', 'err'); }
   },
   'browser-db'() { connect(new BrowserStore()); },
   'login-back'() { renderLogin('email'); },
@@ -1532,7 +1600,7 @@ const acts = {
     a.download = `request-hub-backup-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   },
-  'switch-db'() { if (confirm('Disconnect from this database and choose another file?')) { S.store = null; S.db = null; S.me = null; sessionStorage.removeItem('rh-session'); render(); } },
+  'switch-db'() { if (confirm('Disconnect from this database and choose another file?')) { S.store = null; S.db = null; S.me = null; S.noAuto = true; sessionStorage.removeItem('rh-session'); render(); } },
   'admin-remove'(el) { if (confirm(`Remove ${el.dataset.email} as admin?`)) run('setAdmin', { email: el.dataset.email, on: false }, { msg: 'Admin removed' }); },
 };
 

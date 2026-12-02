@@ -149,8 +149,9 @@ ${note('Nothing is ever deleted', 'Things are archived, rejected, cancelled or d
 <li><b>Put the two files in one folder.</b> Save <code>RequestHub.html</code> and <code>RequestHub-Guide.html</code> side by side. If several people will use the app, use a <b>shared network folder</b> that everyone can open and write to.
 <ul><li>Keep the file names exactly like this, otherwise the Guide and Back buttons cannot find each other.</li></ul></li>
 <li><b>Open the app.</b> Double-click <code>RequestHub.html</code>. It must open in <b>Microsoft Edge</b> or <b>Google Chrome</b>. If it opens in another browser, right-click the file \u203a <b>Open with</b> \u203a Edge.</li>
-<li><b>Create the database file.</b> Click ${ui('Create a new database file\u2026')}. Save it as <code>request-hub-database.json</code> in the same shared folder. Click <b>Save</b>.</li>
-<li><b>Allow access.</b> If the browser asks \u201cAllow this site to edit files?\u201d, click <b>Allow</b> / <b>Save changes</b>.</li>
+<li><b>Choose the folder.</b> Click ${uib('Use the Request Hub folder\u2026')}. The start screen shows which folder to pick (the one <code>RequestHub.html</code> is in). Select it and click <b>Select folder</b>.
+<ul><li>The app looks for <code>request-hub-database.json</code> in that folder. It is not there yet, so the app <b>creates it automatically</b>. You do not need to create or name anything.</li></ul></li>
+<li><b>Allow access.</b> When the browser asks \u201cLet site edit files?\u201d, click <b>Edit files</b> / <b>Allow</b>.</li>
 <li><b>Create your account.</b> Type your work email, click ${uib('Continue')}, type your full name and click ${uib('Create account and sign in')}.
 <ul><li>The <b>very first account</b> in a new database automatically becomes <b>admin</b>. That should be you.</li></ul></li>
 <li><b>Create your team(s).</b> See <a href="#create-team">Create a team</a>. Add the other owners and approvers.</li>
@@ -159,22 +160,23 @@ ${note('Nothing is ever deleted', 'Things are archived, rejected, cancelled or d
 ${warn('Only one database file', 'Everyone must open the <b>same</b> database file. If two people create their own files, they will not see each other\u2019s work.')}
 ${tip('Backups', 'Ask IT to switch on file versions for the shared folder, or download a backup weekly (see <a href="#backup">Back up and restore</a>).')}` },
 
-{ id: 'connect', cat: 'start', title: 'Connect to the database (everyone else)', desc: 'Open the shared database file the first time and every time after.', who: 'Everyone', where: 'Start screen', open: '#/home',
+{ id: 'connect', cat: 'start', title: 'Connect to the database (everyone else)', desc: 'Pick the folder once; after that the app connects by itself.', who: 'Everyone', where: 'Start screen', open: '#/home',
   body: `
+<p>The database is the file <code>request-hub-database.json</code> in the <b>same folder</b> as <code>RequestHub.html</code>. You only point the app at that folder once.</p>
 <h3>The first time</h3>
 <ol class="steps">
 <li>Open the shared folder and double-click <code>RequestHub.html</code> (in Edge or Chrome).</li>
-<li>Click ${uib('Open existing database file\u2026')}.</li>
-<li>Go to the shared folder, choose <code>request-hub-database.json</code> and click <b>Open</b>.</li>
-<li>When the browser asks to allow editing the file, click <b>Allow</b> (or <b>Edit files</b>). The app needs this to save your work.</li>
+<li>Click ${uib('Use the Request Hub folder\u2026')}.</li>
+<li>Pick the folder shown on the start screen (the one the page is in) and click <b>Select folder</b>.</li>
+<li>When the browser asks \u201cLet site edit files?\u201d, click <b>Edit files</b> / <b>Allow</b>. The app needs this to save your work.</li>
 <li>Sign in \u2014 see <a href="#sign-in">Sign in and create your account</a>.</li>
 </ol>
 <h3>Every time after that</h3>
 <ol class="steps">
-<li>Open <code>RequestHub.html</code>.</li>
-<li>Click ${uib('Reconnect to \u201crequest-hub-database.json\u201d')}.</li>
-<li>Click <b>Allow</b> if the browser asks again. Then sign in.</li>
+<li>Open <code>RequestHub.html</code>. The app opens the database by itself.</li>
+<li>If the browser wants you to confirm access again, click ${uib('Continue with the database in \u201c\u2026\u201d')} and then <b>Allow</b>. Choose <b>Allow on every visit</b> if it is offered, so you are not asked again.</li>
 </ol>
+${note('Why pick the folder at all?', 'For security, Edge and Chrome never let a web page read or change files on your computer until you choose them yourself. Choosing the folder once gives that permission; the browser remembers it.')}
 ${tip('Tip', 'Pin the shared folder in File Explorer, or create a desktop shortcut to <code>RequestHub.html</code>, so you can open it in one click.')}
 ${note('Trying it out alone?', 'On the start screen open <b>Other options</b> \u203a ' + ui('Use this browser only (for testing)') + '. Data then stays in your browser only and nobody else sees it.')}` },
 
@@ -596,16 +598,16 @@ ${note('No emails yet', 'Notifications are shown inside the app only. Open the a
 <li>Ask everyone to close Request Hub.</li>
 <li>In the shared folder, rename the current file to e.g. <code>request-hub-database-OLD.json</code> (do not delete it).</li>
 <li>Copy the backup into the folder and rename it to <code>request-hub-database.json</code>.</li>
-<li>Everyone opens the app and uses ${ui('Open existing database file\u2026')} to choose it again.</li>
+<li>Everyone opens the app again. It picks up the restored file by itself, because it has the usual name in the usual folder.</li>
 </ol>
 ${warn('Restoring loses later changes', 'Everything done after the backup was made is not in the backup. Keep the OLD file in case you need to look something up.')}
-${tip('Just look at an old copy', 'You can open a backup yourself with ' + ui('Switch database file') + ' \u203a ' + ui('Open existing database file\u2026') + ' \u2014 but remember to switch back, or your changes go into the backup file.')}` },
+${tip('Just look at an old copy', 'You can open a backup yourself with ' + ui('Switch database file') + ' \u203a <b>Other options</b> \u203a ' + ui('Open a database file from somewhere else\u2026') + ' \u2014 but remember to switch back (' + ui('Continue with the database in \u201c\u2026\u201d') + '), or your changes go into the backup file.')}` },
 
 { id: 'switch-db', cat: 'records', title: 'Switch to another database file', desc: 'Disconnect and open a different file.', who: 'Everyone', where: 'Settings \u203a Database', open: '#/settings',
   body: `
 <ol class="steps">
 <li>${ui('Settings')} \u203a <b>Database</b> \u203a ${ui('Switch database file')} and confirm.</li>
-<li>Choose ${ui('Open existing database file\u2026')} (or create a new one).</li>
+<li>Under <b>Other options</b>, choose ${ui('Choose a different folder\u2026')}, ${ui('Open a database file from somewhere else\u2026')} or ${ui('Create a database file somewhere else\u2026')}.</li>
 </ol>
 <p>The footer of every page always shows which database file you are using.</p>` },
 
@@ -697,7 +699,9 @@ ${[
 <table>
 <tr><th>You see\u2026</th><th>What to do</th></tr>
 <tr><td>\u201cThis browser cannot save to a file\u201d</td><td>Open <code>RequestHub.html</code> in <b>Edge</b> or <b>Chrome</b> (right-click \u203a Open with).</td></tr>
-<tr><td>The <b>Reconnect</b> button does nothing or fails</td><td>The file was moved or renamed. Use ${ui('Open existing database file\u2026')} and pick it again.</td></tr>
+<tr><td>The <b>Continue</b> button does nothing or fails</td><td>The folder was moved or renamed. Open <b>Other options</b> \u203a ${ui('Choose a different folder\u2026')} and pick the folder <code>RequestHub.html</code> is in.</td></tr>
+<tr><td>\u201cThis page is in a different folder than last time\u201d</td><td>You opened a copy of <code>RequestHub.html</code> from another folder. Click ${uib('Use the Request Hub folder\u2026')} and pick its folder. A new empty database is created there if none exists, so make sure that is the folder you mean.</td></tr>
+<tr><td>The browser says it can\u2019t open the folder because it contains system files</td><td>Browsers refuse whole system folders such as Desktop, Downloads or Documents themselves. Put the files in their own folder, e.g. <code>Desktop\\RequestHub</code>, and pick that.</td></tr>
 <tr><td>\u201cThis file is not a Request Hub database\u201d</td><td>You picked the wrong .json file. Choose <code>request-hub-database.json</code>.</td></tr>
 <tr><td>\u201cCould not save\u201d or access denied</td><td>You may not have write rights to the shared folder, or the network is gone. Check the folder in File Explorer; ask IT for write access.</td></tr>
 <tr><td>\u201cNo account found for this email\u201d</td><td>Check the spelling. If it is right, create your account (see <a href="#sign-in">Sign in</a>).</td></tr>
