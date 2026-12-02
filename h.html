@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Request Hub</title>
+<style>:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--muted:#667085;--line:#e3e6eb;--accent:#1f6feb;--accent-ink:#fff;--accent-soft:#e8f0fe;--ok:#127a43;--ok-soft:#e3f5ea;--warn:#9a5b00;--warn-soft:#fff3dc;--bad:#b42318;--bad-soft:#fde8e7;--violet:#6941c6;--violet-soft:#f1ebff;--radius:10px;--shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:1.5rem;margin:0 0 .2rem;line-height:1.25}h2{font-size:1.1rem;margin:0 0 .75rem}h3{font-size:1rem;margin:.25rem 0 .5rem}
+p{margin:.25rem 0 .75rem}
+.muted{color:var(--muted)}.small{font-size:.85rem}.mt{margin-top:1rem}.nowrap{white-space:nowrap}.pre{white-space:pre-wrap;margin:0}
+.code{font-family:Consolas,"Cascadia Mono",ui-monospace,monospace;font-weight:600;letter-spacing:.01em}
+code{font-family:Consolas,ui-monospace,monospace;font-size:.82rem;background:#f2f4f7;padding:1px 5px;border-radius:4px}
+
+/* header */
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:.55rem 1.25rem;background:#fff;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:.5rem;font-weight:700;color:var(--ink)}.brand:hover{text-decoration:none}
+.logo{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--accent);color:#fff;font-size:.8rem;font-weight:800}
+.brand.big{font-size:1.3rem;margin-bottom:.5rem}.brand.big .logo{width:38px;height:38px}
+header nav{display:flex;gap:.15rem;flex-wrap:wrap}
+header nav a{padding:.4rem .7rem;border-radius:8px;color:var(--ink);font-weight:500}
+header nav a:hover{background:#f2f4f7;text-decoration:none}header nav a.on{background:var(--accent-soft);color:var(--accent)}
+.count{display:inline-block;min-width:1.3rem;margin-left:.35rem;padding:0 .35rem;border-radius:99px;background:var(--bad);color:#fff;font-size:.75rem;text-align:center;line-height:1.3rem}
+.search{flex:1;min-width:180px;max-width:360px;margin-left:auto}.search input{width:100%}
+.who{display:flex;gap:.6rem;align-items:center;font-weight:500}
+main{max-width:1180px;margin:0 auto;padding:1.25rem}
+.foot{max-width:1180px;margin:0 auto;padding:0 1.25rem 2rem;color:var(--muted);font-size:.8rem}
+.stale{background:var(--warn-soft);color:var(--warn);text-align:center;padding:.4rem;border-bottom:1px solid #f5d9a8}
+
+/* layout */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.1rem 1.25rem;margin-bottom:1rem}
+details.card>summary{cursor:pointer}
+.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+.actions,.btnrow{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1rem}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 1rem}
+.center{min-height:100vh;display:grid;place-items:center;padding:1rem}.narrow{width:100%;max-width:460px}
+.lead{font-size:1.02rem}
+.crumbs{font-size:.88rem;margin-bottom:.4rem;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1rem}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1rem;box-shadow:var(--shadow);color:var(--ink)}
+.stat:hover{border-color:var(--accent);text-decoration:none}.stat b{display:block;font-size:1.7rem;line-height:1.1}.stat span{color:var(--muted);font-size:.88rem}
+.empty{color:var(--muted);padding:.75rem;text-align:center;background:#fafbfc;border:1px dashed var(--line);border-radius:8px}
+.notice{background:var(--accent-soft);border:1px solid #c7dafc;border-radius:8px;padding:.6rem .9rem;margin-bottom:1rem}
+.warn{background:var(--warn-soft);border:1px solid #f5d9a8;border-radius:8px;padding:.6rem .9rem;margin:.75rem 0}
+.links{background:var(--violet-soft);border:1px solid #ddd0fb;border-radius:8px;padding:.6rem .9rem;margin-bottom:1rem}
+.list{list-style:none;margin:0;padding:0}.list li{padding:.45rem 0;border-bottom:1px solid var(--line)}.list li:last-child{border:0}
+.roles .badge{margin-left:.2rem}
+.dl{display:grid;grid-template-columns:150px 1fr;gap:.35rem 1rem;margin:0 0 .75rem}.dl dt{color:var(--muted)}.dl dd{margin:0}
+.tabs{display:flex;gap:.25rem;margin-bottom:-1px}.tabs a{padding:.5rem 1rem;border:1px solid transparent;border-radius:8px 8px 0 0;color:var(--muted);font-weight:500}
+.tabs a.on{background:#fff;border-color:var(--line);border-bottom-color:#fff;color:var(--ink)}
+.tabs+.card{border-top-left-radius:0}
+
+/* tables */
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.03em;border-bottom:1px solid var(--line);padding:.5rem .6rem;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:.55rem .6rem;vertical-align:top}
+tbody tr:hover{background:#fafbfc}tr.activerow{background:#f3f8ff}
+table.mini{font-size:.8rem;margin-top:.3rem}table.mini td{padding:.2rem .4rem;border:0;word-break:break-word}
+
+/* badges */
+.badge{display:inline-block;padding:.08rem .5rem;border-radius:99px;font-size:.78rem;font-weight:600;white-space:nowrap;border:1px solid transparent;vertical-align:middle}
+.st-pending{background:var(--warn-soft);color:var(--warn)}.st-approved{background:#e6f4ff;color:#0b5cad}.st-active{background:var(--accent-soft);color:var(--accent)}
+.st-test{background:var(--violet-soft);color:var(--violet)}.st-done{background:var(--ok-soft);color:var(--ok)}.st-warn{background:#fff0e6;color:#b54708}
+.st-hold{background:#f2f4f7;color:#475467;border-color:#d0d5dd}.st-muted{background:#f2f4f7;color:#667085}.st-bad{background:var(--bad-soft);color:var(--bad)}
+.role{background:#fff;color:#344054;border-color:#d0d5dd}.tp{background:#f2f4f7;color:#344054}
+.pr-low{background:#f2f4f7;color:#475467}.pr-medium{background:#e6f4ff;color:#0b5cad}.pr-high{background:#fff0e6;color:#b54708}.pr-critical{background:var(--bad-soft);color:var(--bad)}
+
+/* forms */
+.form{max-width:none}
+.field{margin-bottom:1rem}
+.label{display:block;font-weight:600;margin-bottom:.3rem;font-size:.92rem}
+.req{color:var(--bad)}
+.example{color:var(--muted);font-size:.8rem;margin-top:.25rem}
+.hint{font-size:.8rem;margin-top:.2rem}
+input[type=text],input[type=email],input[type=number],input[type=date],input[type=search],select,textarea{width:100%;padding:.5rem .65rem;border:1px solid #cfd4dc;border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+textarea{resize:vertical;min-height:2.6rem}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+input:invalid:not(:placeholder-shown):not(:focus){border-color:#f3a29b}
+.radios{display:flex;flex-wrap:wrap;gap:.4rem}
+.radio{display:flex;align-items:flex-start;gap:.45rem;padding:.45rem .7rem;border:1px solid #cfd4dc;border-radius:8px;cursor:pointer;background:#fff}
+.radio:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.radio input{margin-top:.25rem}.radio small{display:block;color:var(--muted);font-size:.76rem;line-height:1.3}
+.check{display:inline-flex;align-items:center;gap:.35rem;margin-right:1rem;cursor:pointer}
+.follow{display:inline-flex;align-items:center;gap:.4rem;padding:.42rem .75rem;border:1px solid #cfd4dc;border-radius:8px;background:#fff;cursor:pointer;font-weight:500}
+.follow:has(input:checked){border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.formactions{display:flex;gap:.5rem;margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--line)}
+.inline-form{display:flex;gap:.75rem;align-items:flex-start;flex-wrap:wrap}.inline-form .field{flex:1;min-width:220px;margin-bottom:.4rem}.inline-form>.btn{margin-top:1.75rem}
+.subhead{margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--line)}
+.rows{display:flex;flex-direction:column;gap:.75rem;margin-bottom:.6rem}
+.row{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:.75rem .9rem .1rem;background:#fcfdff}
+.row.metric{border-left-color:var(--violet)}
+.rowhead{display:flex;justify-content:space-between;margin-bottom:.4rem}
+.numprev{margin:-.4rem 0 1rem;padding:.45rem .7rem;background:#f2f4f7;border-radius:8px;font-size:.9rem}
+.filterbar{display:flex;gap:.75rem;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:.75rem}.filterbar input[type=search]{max-width:340px}.filterbar select{max-width:260px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.3rem;padding:.48rem .95rem;border-radius:8px;border:1px solid #cfd4dc;background:#fff;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#f6f7f9;text-decoration:none}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.btn.primary:hover{background:#1a5fd0}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}.btn.danger-outline{color:var(--bad);border-color:#f3a29b}
+.btn.sm{padding:.25rem .6rem;font-size:.85rem}.btn.block{display:flex;width:100%;margin-bottom:.5rem}
+.btn.link,.link{background:none;border:0;color:var(--accent);cursor:pointer;font:inherit;padding:0}.link.danger{color:var(--bad)}
+
+/* feed + comments */
+.feed{list-style:none;padding:0;margin:0 0 .5rem}.feed li{display:flex;flex-direction:column;padding:.5rem .6rem;border-bottom:1px solid var(--line)}
+.feed li.unread{background:#f3f8ff;border-left:3px solid var(--accent)}.feed a{color:var(--ink)}
+.thread{border:1px solid var(--line);border-radius:8px;padding:.6rem .8rem;margin-bottom:.6rem}
+.comment{padding:.35rem 0}.comment.sys{color:var(--muted);font-size:.9rem;font-style:italic}
+.chead{margin-bottom:.15rem}.replies{margin-left:1.25rem;border-left:2px solid var(--line);padding-left:.8rem}
+.reply summary{cursor:pointer;color:var(--accent);font-size:.85rem;margin-top:.2rem}.reply textarea{flex:1;min-width:220px}
+.req-item{border-bottom:1px solid var(--line);padding:.5rem 0 .25rem}.req-item:last-child{border:0}
+
+/* toasts */
+#toasts{position:fixed;right:1rem;bottom:1rem;z-index:99;display:flex;flex-direction:column;gap:.5rem;max-width:420px}
+.toast{padding:.7rem 1rem;border-radius:8px;background:#1c2430;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.18);opacity:0;transform:translateY(8px);transition:.25s}
+.toast.show{opacity:1;transform:none}.toast.err{background:var(--bad)}
+
+@media (max-width:860px){.grid2,.grid3{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}header.top{gap:.5rem}.search{order:5;max-width:none;flex-basis:100%}.dl{grid-template-columns:1fr}.dl dt{font-weight:600;color:var(--ink)}}
+</style>
+</head>
+<body>
+<div id="app"><div class="center"><p>Loading…</p></div></div>
+<div id="toasts" aria-live="polite"></div>
+<noscript>Please allow JavaScript to use Request Hub.</noscript>
+<script>/* ============================================================
+   Request Hub — data layer and business rules
+   All data lives in one JSON "database" object.
+   Every change goes through commit(): re-read latest file,
+   apply the change, validate, write back. Nothing is ever
+   hard-deleted; every change is logged with a UTC timestamp.
+   ============================================================ */
+'use strict';
+
+const APP_NAME = 'Request Hub';
+const SCHEMA = 1;
+
+const PROJECT_STATUSES = ['Pending approval', 'Approved', 'Requirement gathering', 'In progress', 'On hold', 'Completed', 'Cancelled', 'Rejected'];
+const VERSION_STATUSES = ['Pending approval', 'Approved', 'Requirement gathering', 'In development', 'Testing', 'Completed', 'Needs fixes', 'On hold', 'Deprecated', 'Rejected'];
+const ACTIVE_VERSION = ['Requirement gathering', 'In development', 'Testing'];
+const VERSION_TYPES = ['New', 'Update', 'Feature upgrade', 'Fix'];
+const PRIORITIES = ['Low', 'Medium', 'High', 'Critical'];
+const IMPACTS = [
+  [1, 'Very low', 'Nice to have, few people affected'],
+  [2, 'Low', 'Small time saving for one team'],
+  [3, 'Medium', 'Clear saving or quality gain for a team'],
+  [4, 'High', 'Big saving or affects several teams'],
+  [5, 'Very high', 'Business-critical or company-wide'],
+];
+const SENSITIVITY = ['Public', 'Internal', 'Confidential', 'Strictly confidential'];
+const METRIC_TYPES = {
+  number: { label: 'Number', example: 'e.g. 120 (invoices per month)' },
+  hours: { label: 'Hours', example: 'e.g. 12.5 (hours per month)' },
+  fte: { label: 'FTE', example: 'e.g. 0.5 (half a full-time person)' },
+  percentage: { label: 'Percentage', example: 'e.g. 15 (%)' },
+  currency: { label: 'Money', example: 'e.g. 2500 (EUR per year)' },
+  text: { label: 'Text', example: 'e.g. Fewer manual copy-paste errors' },
+  yesno: { label: 'Yes / No', example: 'Choose Yes or No' },
+  date: { label: 'Date', example: 'Pick a date' },
+};
+
+/* ---------- small utilities ---------- */
+function nowUtc() { return new Date().toISOString(); }
+function uid() {
+  const b = new Uint8Array(9);
+  (globalThis.crypto || window.crypto).getRandomValues(b);
+  return Array.from(b, x => x.toString(36).padStart(2, '0')).join('').slice(0, 14);
+}
+function pad(n, digits) { return String(n).padStart(digits, '0'); }
+function normEmail(e) { return String(e || '').trim().toLowerCase(); }
+function isEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+class UserError extends Error {}
+function fail(msg) { throw new UserError(msg); }
+function clone(x) { return JSON.parse(JSON.stringify(x)); }
+function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+
+function newDb() {
+  return {
+    meta: {
+      app: APP_NAME, schema: SCHEMA, rev: 0, logSeq: 0,
+      createdAt: nowUtc(), updatedAt: nowUtc(),
+      settings: { projectDigits: 6, shortMin: 2, shortMax: 6 },
+      admins: [],
+    },
+    users: [], teams: [], members: [], projects: [], assignments: [],
+    versions: [], approvals: [], comments: [], subs: [], log: [],
+  };
+}
+function upgradeDb(db) {
+  const base = newDb();
+  for (const k of Object.keys(base)) if (db[k] === undefined) db[k] = base[k];
+  db.meta.settings = Object.assign({}, base.meta.settings, db.meta.settings || {});
+  return db;
+}
+
+/* ---------- lookups ---------- */
+const Q = {
+  user: (db, id) => db.users.find(u => u.id === id),
+  userByEmail: (db, e) => db.users.find(u => u.email === normEmail(e)),
+  team: (db, id) => db.teams.find(t => t.id === id),
+  project: (db, id) => db.projects.find(p => p.id === id),
+  version: (db, id) => db.versions.find(v => v.id === id),
+  member: (db, teamId, userId) => db.members.find(m => m.teamId === teamId && m.userId === userId),
+  teamMembers: (db, teamId) => db.members.filter(m => m.teamId === teamId),
+  myTeams: (db, userId) => db.members.filter(m => m.userId === userId).map(m => Q.team(db, m.teamId)).filter(t => t && !t.archived),
+  projectVersions: (db, pid) => db.versions.filter(v => v.projectId === pid).sort((a, b) => a.no - b.no),
+  activeAssignments: (db, pid) => db.assignments.filter(a => a.projectId === pid && a.status === 'Active'),
+  isAdmin: (db, user) => !!user && db.meta.admins.includes(user.email),
+  isOwner: (db, teamId, userId) => !!Q.member(db, teamId, userId)?.owner,
+  isApprover: (db, teamId, userId) => !!Q.member(db, teamId, userId)?.approver,
+  isMember: (db, teamId, userId) => !!Q.member(db, teamId, userId),
+  isDeveloper: (db, pid, userId) => Q.activeAssignments(db, pid).some(a => Q.isMember(db, a.teamId, userId)),
+  pendingApprovalFor: (db, kind, refId) => db.approvals.find(a => a.kind === kind && a.refId === refId && a.status === 'Pending'),
+  versionLabel: (db, v) => { const p = Q.project(db, v.projectId); return `${p ? p.code : '?'} v${v.no}`; },
+  activeMain: (db, pid) => Q.projectVersions(db, pid).find(v => v.type !== 'Fix' && ACTIVE_VERSION.includes(v.status)),
+  currentVersion: (db, pid) => {
+    const vs = Q.projectVersions(db, pid);
+    return vs.find(v => v.type !== 'Fix' && ACTIVE_VERSION.includes(v.status))
+      || vs.find(v => ACTIVE_VERSION.includes(v.status))
+      || vs.slice().reverse().find(v => !['Rejected'].includes(v.status))
+      || vs[vs.length - 1];
+  },
+  rolesOnProject(db, p, userId) {
+    return {
+      requester: p.requesterId === userId,
+      member: Q.isMember(db, p.teamId, userId),
+      owner: Q.isOwner(db, p.teamId, userId),
+      approver: Q.isApprover(db, p.teamId, userId),
+      developer: Q.isDeveloper(db, p.id, userId),
+      admin: Q.isAdmin(db, Q.user(db, userId)),
+    };
+  },
+  canWorkOn(db, p, userId) {
+    const r = Q.rolesOnProject(db, p, userId);
+    return r.requester || r.owner || r.approver || r.developer || r.admin;
+  },
+};
+
+/* ---------- audit log + notifications ---------- */
+function logIt(db, ctx, e) {
+  db.meta.logSeq += 1;
+  const entry = {
+    seq: db.meta.logSeq, id: uid(), ts: nowUtc(), userId: ctx.userId || null,
+    action: e.action, summary: e.summary,
+    teamId: e.teamId || null, projectId: e.projectId || null, versionId: e.versionId || null,
+    targetUserId: e.targetUserId || null, changes: e.changes || null,
+  };
+  db.log.push(entry);
+  return entry;
+}
+function subscribe(db, userId, entity, refId) {
+  if (!db.subs.some(s => s.userId === userId && s.entity === entity && s.refId === refId))
+    db.subs.push({ userId, entity, refId, at: nowUtc() });
+}
+function isSubscribed(db, userId, entity, refId) {
+  return db.subs.some(s => s.userId === userId && s.entity === entity && s.refId === refId);
+}
+/** Notifications are computed: log entries that touch something the user follows, made by someone else. */
+function notificationsFor(db, userId) {
+  const mine = db.subs.filter(s => s.userId === userId);
+  const t = new Set(mine.filter(s => s.entity === 'team').map(s => s.refId));
+  const p = new Set(mine.filter(s => s.entity === 'project').map(s => s.refId));
+  const v = new Set(mine.filter(s => s.entity === 'version').map(s => s.refId));
+  return db.log.filter(e => e.userId !== userId && e.action !== 'login' && e.action !== 'logout' && (
+    e.targetUserId === userId || (e.teamId && t.has(e.teamId)) || (e.projectId && p.has(e.projectId)) || (e.versionId && v.has(e.versionId))
+  )).sort((a, b) => b.seq - a.seq);
+}
+function pendingForApprover(db, userId) {
+  return db.approvals.filter(a => a.status === 'Pending' && Q.isApprover(db, a.teamId, userId));
+}
+
+/* ---------- validation helpers ---------- */
+function cleanText(s, max = 4000) { return String(s ?? '').trim().slice(0, max); }
+function need(val, label) { if (!val && val !== 0) fail(`${label} is required.`); return val; }
+function validateShort(db, short, exceptTeamId) {
+  const { shortMin, shortMax } = db.meta.settings;
+  if (!new RegExp(`^[A-Z]{${shortMin},${shortMax}}$`).test(short))
+    fail(`Short name must be ${shortMin}–${shortMax} capital letters A–Z only (no spaces, numbers or symbols).`);
+  if (db.teams.some(t => t.short === short && t.id !== exceptTeamId)) fail(`Short name "${short}" is already used by another team.`);
+}
+function validateTeamName(db, name, exceptTeamId) {
+  if (name.length < 3 || name.length > 60) fail('Team name must be 3–60 characters.');
+  if (db.teams.some(t => t.name.toLowerCase() === name.toLowerCase() && t.id !== exceptTeamId)) fail(`Team name "${name}" is already used.`);
+}
+function cleanVersionInput(db, project, input, existingId) {
+  const type = input.type;
+  if (!VERSION_TYPES.includes(type)) fail('Choose a version type.');
+  const out = {
+    type,
+    title: need(cleanText(input.title, 150), 'Version title'),
+    priority: PRIORITIES.includes(input.priority) ? input.priority : fail('Choose a priority.'),
+    impact: [1, 2, 3, 4, 5].includes(+input.impact) ? +input.impact : fail('Choose an impact level.'),
+    targetDate: input.targetDate ? String(input.targetDate).slice(0, 10) : '',
+    peopleAffected: input.peopleAffected === '' || input.peopleAffected == null ? null : Math.max(0, Math.round(+input.peopleAffected) || 0),
+    acceptance: cleanText(input.acceptance),
+    linkedVersionId: null,
+    items: [], metrics: [],
+  };
+  if (type !== 'New') {
+    if (input.linkedVersionId) {
+      const lv = Q.version(db, input.linkedVersionId);
+      if (!lv || lv.projectId === undefined) fail('Linked version not found.');
+      if (lv.id === existingId) fail('A version cannot be linked to itself.');
+      out.linkedVersionId = lv.id;
+    } else if (type === 'Fix') fail('A Fix must be linked to the version it fixes.');
+  }
+  for (const it of (input.items || [])) {
+    const what = cleanText(it.what, 200);
+    if (!what && !it.current && !it.expected && !it.ideas) continue;
+    out.items.push({
+      id: it.id || uid(), what: what || fail('Each requirement item needs a short name.'),
+      need: ['Must have', 'Nice to have'].includes(it.need) ? it.need : 'Must have',
+      current: cleanText(it.current), expected: need(cleanText(it.expected), `"How it should work" for "${what}"`),
+      ideas: cleanText(it.ideas),
+    });
+  }
+  if (!out.items.length) fail('Add at least one requirement item.');
+  for (const m of (input.metrics || [])) {
+    const name = cleanText(m.name, 120);
+    if (!name && !m.current && !m.expected) continue;
+    if (!METRIC_TYPES[m.type]) fail('Choose a metric type.');
+    out.metrics.push({
+      id: m.id || uid(), name: name || fail('Each measurement needs a name.'), type: m.type,
+      unit: cleanText(m.unit, 30), current: m.current ?? '', expected: need(m.expected === '' ? '' : m.expected, `Expected value for "${name}"`),
+    });
+  }
+  return out;
+}
+
+/* ============================================================
+   ACTIONS — each runs inside commit(db, ctx, args)
+   ============================================================ */
+const Actions = {
+  register(db, ctx, { email, name }) {
+    email = normEmail(email);
+    if (!isEmail(email)) fail('Enter a valid email address, e.g. anna.schmidt@company.com');
+    name = cleanText(name, 80);
+    if (name.length < 2) fail('Enter your full name.');
+    let u = Q.userByEmail(db, email);
+    if (u && u.registered) fail('This email already has an account. Use "Continue" to sign in.');
+    if (!u) { u = { id: uid(), email, createdAt: nowUtc() }; db.users.push(u); }
+    u.name = name; u.registered = true; u.lastLoginAt = nowUtc();
+    if (db.meta.admins.length === 0) db.meta.admins.push(email);
+    ctx.userId = u.id;
+    logIt(db, ctx, { action: 'register', summary: `${name} created an account` });
+    logIt(db, ctx, { action: 'login', summary: `${name} signed in` });
+    return u.id;
+  },
+  login(db, ctx, { email }) {
+    const u = Q.userByEmail(db, email);
+    if (!u || !u.registered) fail('No account found for this email.');
+    if (u.disabled) fail('This account is disabled. Contact an admin.');
+    u.lastLoginAt = nowUtc();
+    ctx.userId = u.id;
+    logIt(db, ctx, { action: 'login', summary: `${u.name} signed in` });
+    return u.id;
+  },
+  logout(db, ctx) {
+    const u = Q.user(db, ctx.userId);
+    logIt(db, ctx, { action: 'logout', summary: `${u ? u.name : 'User'} signed out` });
+  },
+
+  /* ----- teams ----- */
+  createTeam(db, ctx, { name, short, kind, description }) {
+    name = cleanText(name, 60); short = cleanText(short, 20).toUpperCase();
+    validateTeamName(db, name); validateShort(db, short);
+    if (!['Business', 'Software'].includes(kind)) fail('Choose a team type.');
+    const t = { id: uid(), name, short, kind, description: cleanText(description, 500), nextNo: 1, createdAt: nowUtc(), createdBy: ctx.userId, archived: false };
+    db.teams.push(t);
+    db.members.push({ teamId: t.id, userId: ctx.userId, owner: true, approver: true, joinedAt: nowUtc(), addedBy: ctx.userId });
+    subscribe(db, ctx.userId, 'team', t.id);
+    logIt(db, ctx, { action: 'team.create', summary: `Created ${kind.toLowerCase()} team ${name} (${short})`, teamId: t.id });
+    return t.id;
+  },
+  updateTeam(db, ctx, { teamId, name, short, description }) {
+    const t = Q.team(db, teamId) || fail('Team not found.');
+    if (!(Q.isOwner(db, teamId, ctx.userId) || Q.isApprover(db, teamId, ctx.userId))) fail('Only an owner or approver can edit the team.');
+    name = cleanText(name, 60); short = cleanText(short, 20).toUpperCase();
+    validateTeamName(db, name, teamId); validateShort(db, short, teamId);
+    const changes = {};
+    for (const [k, v] of [['name', name], ['short', short], ['description', cleanText(description, 500)]])
+      if (t[k] !== v) { changes[k] = [t[k], v]; t[k] = v; }
+    if (!Object.keys(changes).length) fail('Nothing changed.');
+    logIt(db, ctx, { action: 'team.update', summary: `Edited team ${t.name}`, teamId, changes });
+  },
+  addMember(db, ctx, { teamId, email, owner, approver }) {
+    const t = Q.team(db, teamId) || fail('Team not found.');
+    if (!(Q.isOwner(db, teamId, ctx.userId) || Q.isApprover(db, teamId, ctx.userId))) fail('Only an owner or approver can add members.');
+    if ((owner || approver) && !Q.isOwner(db, teamId, ctx.userId)) fail('Only an owner can give owner or approver rights.');
+    email = normEmail(email);
+    if (!isEmail(email)) fail('Enter a valid email address.');
+    let u = Q.userByEmail(db, email);
+    if (!u) { u = { id: uid(), email, name: email.split('@')[0], registered: false, createdAt: nowUtc() }; db.users.push(u); }
+    if (Q.member(db, teamId, u.id)) fail(`${email} is already in this team.`);
+    db.members.push({ teamId, userId: u.id, owner: !!owner, approver: !!approver, joinedAt: nowUtc(), addedBy: ctx.userId });
+    subscribe(db, u.id, 'team', teamId);
+    const roles = [owner && 'owner', approver && 'approver'].filter(Boolean).join(' + ') || 'member';
+    logIt(db, ctx, { action: 'team.member.add', summary: `Added ${email} to ${t.name} as ${roles}`, teamId, targetUserId: u.id });
+  },
+  setRoles(db, ctx, { teamId, userId, owner, approver }) {
+    const t = Q.team(db, teamId) || fail('Team not found.');
+    if (!Q.isOwner(db, teamId, ctx.userId)) fail('Only an owner can change roles.');
+    const m = Q.member(db, teamId, userId) || fail('Member not found.');
+    const before = { owner: m.owner, approver: m.approver };
+    const others = Q.teamMembers(db, teamId).filter(x => x.userId !== userId);
+    if (!owner && !others.some(x => x.owner)) fail('A team must always have at least one owner.');
+    if (!approver && !others.some(x => x.approver)) fail('A team must always have at least one approver.');
+    m.owner = !!owner; m.approver = !!approver;
+    if (same(before, { owner: m.owner, approver: m.approver })) return;
+    const u = Q.user(db, userId);
+    logIt(db, ctx, { action: 'team.member.roles', summary: `Changed roles of ${u.email} in ${t.name}`, teamId, targetUserId: userId, changes: { owner: [before.owner, m.owner], approver: [before.approver, m.approver] } });
+  },
+  removeMember(db, ctx, { teamId, userId }) {
+    const t = Q.team(db, teamId) || fail('Team not found.');
+    const self = userId === ctx.userId;
+    if (!self && !Q.isOwner(db, teamId, ctx.userId)) fail('Only an owner can remove members.');
+    const m = Q.member(db, teamId, userId) || fail('Member not found.');
+    const others = Q.teamMembers(db, teamId).filter(x => x.userId !== userId);
+    if (m.owner && !others.some(x => x.owner)) fail('You are the last owner. Make someone else owner first.');
+    if (m.approver && !others.some(x => x.approver)) fail('This is the last approver. Make someone else approver first.');
+    db.members.splice(db.members.indexOf(m), 1);
+    const u = Q.user(db, userId);
+    logIt(db, ctx, { action: self ? 'team.member.leave' : 'team.member.remove', summary: self ? `${u.email} left ${t.name}` : `Removed ${u.email} from ${t.name}`, teamId, targetUserId: userId, changes: { member: [{ owner: m.owner, approver: m.approver }, null] } });
+  },
+  requestJoin(db, ctx, { teamId, reason }) {
+    const t = Q.team(db, teamId) || fail('Team not found.');
+    if (Q.isMember(db, teamId, ctx.userId)) fail('You are already a member.');
+    if (db.approvals.some(a => a.kind === 'join' && a.teamId === teamId && a.requestedBy === ctx.userId && a.status === 'Pending')) fail('You already have a pending join request for this team.');
+    db.approvals.push({ id: uid(), kind: 'join', refId: ctx.userId, teamId, requestedBy: ctx.userId, requestedAt: nowUtc(), status: 'Pending', reason: cleanText(reason, 300) });
+    logIt(db, ctx, { action: 'team.join.request', summary: `Asked to join ${t.name}`, teamId });
+  },
+  archiveTeam(db, ctx, { teamId, archived }) {
+    const t = Q.team(db, teamId) || fail('Team not found.');
+    if (!Q.isOwner(db, teamId, ctx.userId)) fail('Only an owner can archive the team.');
+    t.archived = !!archived;
+    logIt(db, ctx, { action: archived ? 'team.archive' : 'team.unarchive', summary: `${archived ? 'Archived' : 'Restored'} team ${t.name}`, teamId });
+  },
+
+  /* ----- projects ----- */
+  createProject(db, ctx, { teamId, title, summary, systems, sensitivity, version }) {
+    const t = Q.team(db, teamId) || fail('Choose a team.');
+    if (t.archived) fail('This team is archived.');
+    if (!Q.isMember(db, teamId, ctx.userId)) fail('Only members of a team can request projects for it.');
+    title = need(cleanText(title, 150), 'Project title');
+    if (!SENSITIVITY.includes(sensitivity)) fail('Choose the data sensitivity.');
+    const vIn = cleanVersionInput(db, null, Object.assign({}, version, { type: 'New' }));
+    const no = t.nextNo; t.nextNo += 1;
+    const digits = db.meta.settings.projectDigits;
+    const p = {
+      id: uid(), teamId, no, code: `${t.short}-${pad(no, digits)}`, title, summary: need(cleanText(summary), 'Business goal'),
+      systems: cleanText(systems, 300), sensitivity, requesterId: ctx.userId, status: 'Pending approval',
+      createdAt: nowUtc(), updatedAt: nowUtc(), archived: false,
+    };
+    if (db.projects.some(x => x.code === p.code)) fail('Project number clash — please try again.');
+    db.projects.push(p);
+    const v = Object.assign({ id: uid(), projectId: p.id, no: 1, status: 'Pending approval', createdBy: ctx.userId, createdAt: nowUtc(), updatedAt: nowUtc() }, vIn);
+    db.versions.push(v);
+    db.approvals.push({ id: uid(), kind: 'project', refId: p.id, teamId, requestedBy: ctx.userId, requestedAt: nowUtc(), status: 'Pending' });
+    subscribe(db, ctx.userId, 'project', p.id);
+    logIt(db, ctx, { action: 'project.create', summary: `Requested project ${p.code} "${title}" with v1`, teamId, projectId: p.id, versionId: v.id });
+    return p.id;
+  },
+  updateProject(db, ctx, { projectId, title, summary, systems, sensitivity }) {
+    const p = Q.project(db, projectId) || fail('Project not found.');
+    if (!Q.canWorkOn(db, p, ctx.userId)) fail('You cannot edit this project.');
+    if (!SENSITIVITY.includes(sensitivity)) fail('Choose the data sensitivity.');
+    const next = { title: need(cleanText(title, 150), 'Project title'), summary: need(cleanText(summary), 'Business goal'), systems: cleanText(systems, 300), sensitivity };
+    const changes = {};
+    for (const k of Object.keys(next)) if (p[k] !== next[k]) { changes[k] = [p[k], next[k]]; p[k] = next[k]; }
+    if (!Object.keys(changes).length) fail('Nothing changed.');
+    p.updatedAt = nowUtc();
+    logIt(db, ctx, { action: 'project.update', summary: `Edited project ${p.code}`, teamId: p.teamId, projectId, changes });
+  },
+  setProjectStatus(db, ctx, { projectId, status, note }) {
+    const p = Q.project(db, projectId) || fail('Project not found.');
+    if (!allowedProjectStatuses(db, p, ctx.userId).includes(status)) fail(`You cannot move this project to "${status}".`);
+    const old = p.status; p.status = status; p.updatedAt = nowUtc();
+    addSystemComment(db, ctx, 'project', p.id, `Status changed: ${old} → ${status}`, note);
+    logIt(db, ctx, { action: 'project.status', summary: `${p.code}: ${old} → ${status}`, teamId: p.teamId, projectId, changes: { status: [old, status] } });
+  },
+  requestAssignment(db, ctx, { projectId, softwareTeamId, note }) {
+    const p = Q.project(db, projectId) || fail('Project not found.');
+    const st = Q.team(db, softwareTeamId) || fail('Choose a software team.');
+    if (st.kind !== 'Software') fail('Only software teams can work on projects.');
+    const r = Q.rolesOnProject(db, p, ctx.userId);
+    if (!(Q.isMember(db, st.id, ctx.userId) || r.requester || r.owner || r.approver)) fail('Only that software team, the requester, or the project team owner/approver can do this.');
+    if (['Rejected', 'Cancelled', 'Pending approval'].includes(p.status)) fail('The project must be approved first.');
+    if (db.assignments.some(a => a.projectId === p.id && a.teamId === st.id && ['Pending', 'Active'].includes(a.status))) fail(`${st.name} is already assigned or waiting for approval.`);
+    const a = { id: uid(), projectId: p.id, teamId: st.id, status: 'Pending', requestedBy: ctx.userId, requestedAt: nowUtc(), note: cleanText(note, 300) };
+    db.assignments.push(a);
+    const extra = Q.activeAssignments(db, p.id).length > 0;
+    db.approvals.push({ id: uid(), kind: 'assignment', refId: a.id, teamId: p.teamId, requestedBy: ctx.userId, requestedAt: nowUtc(), status: 'Pending', extra });
+    subscribe(db, ctx.userId, 'project', p.id);
+    logIt(db, ctx, { action: 'project.assign.request', summary: `${p.code}: asked for ${st.name} to work on it${extra ? ' (additional software team)' : ''}`, teamId: p.teamId, projectId: p.id });
+  },
+  endAssignment(db, ctx, { assignmentId }) {
+    const a = db.assignments.find(x => x.id === assignmentId) || fail('Assignment not found.');
+    const p = Q.project(db, a.projectId);
+    if (!(Q.isOwner(db, p.teamId, ctx.userId) || Q.isApprover(db, p.teamId, ctx.userId) || Q.isOwner(db, a.teamId, ctx.userId))) fail('Only project team owner/approver or the software team owner can remove a software team.');
+    if (a.status !== 'Active') fail('This software team is not active on the project.');
+    a.status = 'Removed'; a.endedAt = nowUtc(); a.endedBy = ctx.userId;
+    logIt(db, ctx, { action: 'project.assign.end', summary: `${p.code}: ${Q.team(db, a.teamId).name} removed from project`, teamId: p.teamId, projectId: p.id });
+  },
+
+  /* ----- versions ----- */
+  createVersion(db, ctx, { projectId, version }) {
+    const p = Q.project(db, projectId) || fail('Project not found.');
+    if (!Q.canWorkOn(db, p, ctx.userId) && !Q.isMember(db, p.teamId, ctx.userId)) fail('Only team members, the requester or developers can add versions.');
+    if (['Pending approval', 'Rejected', 'Cancelled'].includes(p.status)) fail(`Cannot add versions while the project is "${p.status}".`);
+    const vIn = cleanVersionInput(db, p, version);
+    if (vIn.linkedVersionId && Q.version(db, vIn.linkedVersionId).projectId !== p.id) fail('Linked version must belong to this project.');
+    const no = Math.max(0, ...Q.projectVersions(db, p.id).map(v => v.no)) + 1;
+    const v = Object.assign({ id: uid(), projectId: p.id, no, status: 'Pending approval', createdBy: ctx.userId, createdAt: nowUtc(), updatedAt: nowUtc() }, vIn);
+    db.versions.push(v);
+    db.approvals.push({ id: uid(), kind: 'version', refId: v.id, teamId: p.teamId, requestedBy: ctx.userId, requestedAt: nowUtc(), status: 'Pending' });
+    subscribe(db, ctx.userId, 'version', v.id);
+    const link = v.linkedVersionId ? ` linked to v${Q.version(db, v.linkedVersionId).no}` : '';
+    logIt(db, ctx, { action: 'version.create', summary: `${p.code}: requested v${no} (${v.type})${link} "${v.title}"`, teamId: p.teamId, projectId: p.id, versionId: v.id });
+    return v.id;
+  },
+  updateVersion(db, ctx, { versionId, version }) {
+    const v = Q.version(db, versionId) || fail('Version not found.');
+    const p = Q.project(db, v.projectId);
+    if (!Q.canWorkOn(db, p, ctx.userId)) fail('You cannot edit this version.');
+    if (['Completed', 'Deprecated', 'Rejected'].includes(v.status)) fail(`A ${v.status.toLowerCase()} version cannot be edited. Create a new version instead.`);
+    const next = cleanVersionInput(db, p, Object.assign({}, version, { type: v.no === 1 ? 'New' : version.type }), v.id);
+    if (next.linkedVersionId && Q.version(db, next.linkedVersionId).projectId !== p.id) fail('Linked version must belong to this project.');
+    const changes = {};
+    for (const k of Object.keys(next)) if (!same(v[k], next[k])) { changes[k] = [clone(v[k] ?? null), clone(next[k])]; v[k] = next[k]; }
+    if (!Object.keys(changes).length) fail('Nothing changed.');
+    v.updatedAt = nowUtc();
+    logIt(db, ctx, { action: 'version.update', summary: `${p.code} v${v.no}: edited ${Object.keys(changes).join(', ')}`, teamId: p.teamId, projectId: p.id, versionId: v.id, changes });
+  },
+  setVersionStatus(db, ctx, { versionId, status, note }) {
+    const v = Q.version(db, versionId) || fail('Version not found.');
+    const p = Q.project(db, v.projectId);
+    const allowed = allowedVersionStatuses(db, v, ctx.userId);
+    if (!allowed.includes(status)) {
+      const blocker = blockingVersion(db, v);
+      if (ACTIVE_VERSION.includes(status) && blocker) fail(`v${blocker.no} is still "${blocker.status}". Only one version can be worked on at a time — complete, halt (On hold) or deprecate v${blocker.no} first.`);
+      fail(`You cannot move this version to "${status}".`);
+    }
+    const old = v.status; v.status = status; v.updatedAt = nowUtc();
+    if (status === 'Completed') v.completedAt = nowUtc();
+    addSystemComment(db, ctx, 'version', v.id, `Status changed: ${old} → ${status}`, note);
+    logIt(db, ctx, { action: 'version.status', summary: `${p.code} v${v.no}: ${old} → ${status}`, teamId: p.teamId, projectId: p.id, versionId: v.id, changes: { status: [old, status] } });
+    // keep the project status in step when work starts
+    const next = status === 'Requirement gathering' ? 'Requirement gathering' : ['In development', 'Testing'].includes(status) ? 'In progress' : null;
+    const order = ['Approved', 'Requirement gathering', 'In progress'];
+    if (next && order.includes(p.status) && order.indexOf(next) > order.indexOf(p.status)) {
+      const po = p.status; p.status = next; p.updatedAt = nowUtc();
+      logIt(db, ctx, { action: 'project.status', summary: `${p.code}: ${po} → ${next} (automatic, because v${v.no} started)`, teamId: p.teamId, projectId: p.id, changes: { status: [po, next] } });
+    }
+  },
+
+  /* ----- approvals (single or bulk) ----- */
+  decide(db, ctx, { approvalIds, decision, note }) {
+    if (!['Approved', 'Rejected'].includes(decision)) fail('Unknown decision.');
+    if (!approvalIds || !approvalIds.length) fail('Select at least one item.');
+    note = cleanText(note, 500);
+    if (decision === 'Rejected' && !note) fail('Please give a reason when rejecting.');
+    let done = 0;
+    for (const id of approvalIds) {
+      const a = db.approvals.find(x => x.id === id);
+      if (!a || a.status !== 'Pending') continue;
+      if (!Q.isApprover(db, a.teamId, ctx.userId)) fail('You are not an approver for one of the selected items.');
+      a.status = decision; a.decidedBy = ctx.userId; a.decidedAt = nowUtc(); a.note = note;
+      applyDecision(db, ctx, a, decision, note);
+      done++;
+    }
+    if (!done) fail('Those items were already decided by someone else.');
+    return done;
+  },
+
+  /* ----- comments ----- */
+  addComment(db, ctx, { entity, refId, parentId, body }) {
+    body = cleanText(body, 5000);
+    if (!body) fail('Write something first.');
+    const { p, v } = resolveEntity(db, entity, refId);
+    const c = { id: uid(), entity, refId, parentId: parentId || null, userId: ctx.userId, body, createdAt: nowUtc() };
+    db.comments.push(c);
+    subscribe(db, ctx.userId, entity, refId);
+    const where = v ? `${p.code} v${v.no}` : p.code;
+    logIt(db, ctx, { action: parentId ? 'comment.reply' : 'comment.add', summary: `${parentId ? 'Replied' : 'Commented'} on ${where}: "${body.slice(0, 80)}${body.length > 80 ? '…' : ''}"`, teamId: p.teamId, projectId: p.id, versionId: v ? v.id : null });
+  },
+
+  /* ----- following / notifications ----- */
+  setFollow(db, ctx, { entity, refId, on }) {
+    const exists = isSubscribed(db, ctx.userId, entity, refId);
+    if (on && !exists) subscribe(db, ctx.userId, entity, refId);
+    if (!on && exists) db.subs = db.subs.filter(s => !(s.userId === ctx.userId && s.entity === entity && s.refId === refId));
+    const label = entity === 'team' ? Q.team(db, refId)?.name : entity === 'project' ? Q.project(db, refId)?.code : Q.versionLabel(db, Q.version(db, refId));
+    logIt(db, ctx, { action: on ? 'follow' : 'unfollow', summary: `${on ? 'Turned on' : 'Turned off'} notifications for ${label}` });
+  },
+  markRead(db, ctx, { upTo }) {
+    const u = Q.user(db, ctx.userId);
+    u.notifSeen = Math.max(u.notifSeen || 0, upTo || db.meta.logSeq);
+  },
+  updateProfile(db, ctx, { name }) {
+    const u = Q.user(db, ctx.userId);
+    name = cleanText(name, 80);
+    if (name.length < 2) fail('Enter your full name.');
+    if (u.name === name) fail('Nothing changed.');
+    const old = u.name; u.name = name;
+    logIt(db, ctx, { action: 'profile.update', summary: `Changed display name`, changes: { name: [old, name] } });
+  },
+
+  /* ----- admin ----- */
+  updateSettings(db, ctx, { projectDigits, shortMax }) {
+    if (!Q.isAdmin(db, Q.user(db, ctx.userId))) fail('Only admins can change settings.');
+    const s = db.meta.settings;
+    projectDigits = Math.round(+projectDigits); shortMax = Math.round(+shortMax);
+    if (!(projectDigits >= 3 && projectDigits <= 12)) fail('Project number digits must be between 3 and 12.');
+    const maxNo = Math.max(0, ...db.teams.map(t => t.nextNo - 1));
+    if (String(maxNo).length > projectDigits) fail(`Some team already reached project ${maxNo}; digits cannot be lower than ${String(maxNo).length}.`);
+    const longest = Math.max(0, ...db.teams.map(t => t.short.length));
+    if (!(shortMax >= Math.max(s.shortMin, longest) && shortMax <= 12)) fail(`Short name max length must be between ${Math.max(s.shortMin, longest)} and 12.`);
+    const changes = {};
+    if (s.projectDigits !== projectDigits) changes.projectDigits = [s.projectDigits, projectDigits];
+    if (s.shortMax !== shortMax) changes.shortMax = [s.shortMax, shortMax];
+    if (!Object.keys(changes).length) fail('Nothing changed.');
+    s.projectDigits = projectDigits; s.shortMax = shortMax;
+    logIt(db, ctx, { action: 'settings.update', summary: 'Changed app settings (new projects use the new digit count; existing numbers never change)', changes });
+  },
+  setAdmin(db, ctx, { email, on }) {
+    if (!Q.isAdmin(db, Q.user(db, ctx.userId))) fail('Only admins can change admins.');
+    email = normEmail(email);
+    const u = Q.userByEmail(db, email) || fail('No user with that email. They must sign in once first.');
+    if (on) { if (db.meta.admins.includes(email)) fail('Already an admin.'); db.meta.admins.push(email); }
+    else {
+      if (!db.meta.admins.includes(email)) fail('Not an admin.');
+      if (db.meta.admins.length === 1) fail('There must always be at least one admin.');
+      db.meta.admins = db.meta.admins.filter(e => e !== email);
+    }
+    logIt(db, ctx, { action: on ? 'admin.add' : 'admin.remove', summary: `${on ? 'Made' : 'Removed'} ${email} ${on ? 'an admin' : 'as admin'}`, targetUserId: u.id });
+  },
+};
+
+/* ---------- rule helpers ---------- */
+function resolveEntity(db, entity, refId) {
+  if (entity === 'project') { const p = Q.project(db, refId) || fail('Project not found.'); return { p, v: null }; }
+  if (entity === 'version') { const v = Q.version(db, refId) || fail('Version not found.'); return { p: Q.project(db, v.projectId), v }; }
+  fail('Unknown item.');
+}
+function addSystemComment(db, ctx, entity, refId, text, note) {
+  note = cleanText(note, 2000);
+  db.comments.push({ id: uid(), entity, refId, parentId: null, userId: ctx.userId, body: note ? `${text}\n${note}` : text, system: true, createdAt: nowUtc() });
+}
+function blockingVersion(db, v) {
+  if (v.type === 'Fix') return null; // fixes may run alongside the active version
+  return Q.projectVersions(db, v.projectId).find(x => x.id !== v.id && x.type !== 'Fix' && ACTIVE_VERSION.includes(x.status)) || null;
+}
+function allowedProjectStatuses(db, p, userId) {
+  const r = Q.rolesOnProject(db, p, userId);
+  if (!(r.requester || r.owner || r.approver || r.developer)) return [];
+  if (['Pending approval', 'Rejected'].includes(p.status)) return [];
+  const all = ['Approved', 'Requirement gathering', 'In progress', 'On hold', 'Completed'];
+  const out = all.filter(s => s !== p.status);
+  if (r.requester || r.owner || r.approver) out.push('Cancelled');
+  return out.filter(s => s !== p.status);
+}
+function allowedVersionStatuses(db, v, userId) {
+  const p = Q.project(db, v.projectId);
+  const r = Q.rolesOnProject(db, p, userId);
+  if (!(r.requester || r.owner || r.approver || r.developer)) return [];
+  if (['Pending approval', 'Rejected', 'Deprecated'].includes(v.status)) return [];
+  if (['Pending approval', 'Rejected', 'Cancelled'].includes(p.status)) return [];
+  let out = ['Approved', 'Requirement gathering', 'In development', 'Testing', 'Completed', 'Needs fixes', 'On hold'];
+  if (r.approver) out.push('Deprecated');
+  out = out.filter(s => s !== v.status);
+  if (!ACTIVE_VERSION.includes(v.status) && blockingVersion(db, v)) out = out.filter(s => !ACTIVE_VERSION.includes(s));
+  return out;
+}
+function applyDecision(db, ctx, a, decision, note) {
+  const verb = decision === 'Approved' ? 'Approved' : 'Rejected';
+  if (a.kind === 'project') {
+    const p = Q.project(db, a.refId);
+    p.status = decision; p.updatedAt = nowUtc();
+    for (const v of Q.projectVersions(db, p.id)) if (v.status === 'Pending approval') { v.status = decision; v.updatedAt = nowUtc(); }
+    addSystemComment(db, ctx, 'project', p.id, `${verb} project request`, note);
+    logIt(db, ctx, { action: `approval.project.${decision.toLowerCase()}`, summary: `${verb} project ${p.code} "${p.title}"`, teamId: p.teamId, projectId: p.id, targetUserId: p.requesterId });
+  } else if (a.kind === 'version') {
+    const v = Q.version(db, a.refId); const p = Q.project(db, v.projectId);
+    v.status = decision; v.updatedAt = nowUtc();
+    addSystemComment(db, ctx, 'version', v.id, `${verb} version request`, note);
+    logIt(db, ctx, { action: `approval.version.${decision.toLowerCase()}`, summary: `${verb} ${p.code} v${v.no} "${v.title}"`, teamId: p.teamId, projectId: p.id, versionId: v.id, targetUserId: v.createdBy });
+  } else if (a.kind === 'assignment') {
+    const as = db.assignments.find(x => x.id === a.refId); const p = Q.project(db, as.projectId); const st = Q.team(db, as.teamId);
+    as.status = decision === 'Approved' ? 'Active' : 'Rejected'; as.decidedAt = nowUtc(); as.decidedBy = ctx.userId;
+    if (decision === 'Approved') for (const m of Q.teamMembers(db, st.id)) subscribe(db, m.userId, 'project', p.id);
+    addSystemComment(db, ctx, 'project', p.id, `${verb} software team ${st.name}`, note);
+    logIt(db, ctx, { action: `approval.assignment.${decision.toLowerCase()}`, summary: `${verb} ${st.name} to work on ${p.code}`, teamId: p.teamId, projectId: p.id, targetUserId: as.requestedBy });
+  } else if (a.kind === 'join') {
+    const t = Q.team(db, a.teamId); const u = Q.user(db, a.refId);
+    if (decision === 'Approved' && !Q.isMember(db, t.id, u.id)) {
+      db.members.push({ teamId: t.id, userId: u.id, owner: false, approver: false, joinedAt: nowUtc(), addedBy: ctx.userId });
+      subscribe(db, u.id, 'team', t.id);
+    }
+    logIt(db, ctx, { action: `approval.join.${decision.toLowerCase()}`, summary: `${verb} ${u.email} joining ${t.name}`, teamId: t.id, targetUserId: u.id });
+  }
+}
+
+/* ---------- storage ---------- */
+const idb = {
+  open() { return new Promise((res, rej) => { const r = indexedDB.open('request-hub', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+  async get(k) { const d = await this.open(); return new Promise((res, rej) => { const r = d.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+  async set(k, v) { const d = await this.open(); return new Promise((res, rej) => { const tx = d.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); },
+};
+class FileStore {
+  constructor(handle) { this.handle = handle; this.kind = 'file'; this.name = handle.name; this.lastModified = null; }
+  async read() {
+    const f = await this.handle.getFile(); this.lastModified = f.lastModified;
+    const t = await f.text();
+    if (!t.trim()) return null;
+    const db = JSON.parse(t);
+    if (!db.meta || db.meta.app !== APP_NAME) throw new UserError('This file is not a Request Hub database.');
+    return upgradeDb(db);
+  }
+  async write(db) {
+    const w = await this.handle.createWritable();
+    await w.write(JSON.stringify(db, null, 1)); await w.close();
+    this.lastModified = (await this.handle.getFile()).lastModified;
+  }
+  async changed() { const f = await this.handle.getFile(); return f.lastModified !== this.lastModified; }
+}
+class BrowserStore {
+  constructor() { this.kind = 'browser'; this.name = 'This browser only'; this.key = 'request-hub-db'; this.lastRev = null; }
+  async read() { const t = localStorage.getItem(this.key); if (!t) return null; const db = upgradeDb(JSON.parse(t)); this.lastRev = db.meta.rev; return db; }
+  async write(db) { localStorage.setItem(this.key, JSON.stringify(db)); this.lastRev = db.meta.rev; }
+  async changed() { const t = localStorage.getItem(this.key); if (!t) return false; return JSON.parse(t).meta.rev !== this.lastRev; }
+}
+
+/* commit = read latest, apply, write. Serialised within the tab. */
+let commitChain = Promise.resolve();
+function makeCommitter(getStore, onSaved) {
+  return function commit(actionName, args, userId) {
+    const run = async () => {
+      const store = getStore();
+      const db = (await store.read()) || newDb();
+      const ctx = { userId };
+      const result = Actions[actionName](db, ctx, args || {});
+      db.meta.rev += 1; db.meta.updatedAt = nowUtc();
+      await store.write(db);
+      onSaved(db);
+      return { result, userId: ctx.userId };
+    };
+    const p = commitChain.then(run, run);
+    commitChain = p.catch(() => {});
+    return p;
+  };
+}
+
+if (typeof module !== 'undefined') module.exports = { Actions, Q, newDb, notificationsFor, pendingForApprover, allowedVersionStatuses, allowedProjectStatuses, UserError, ACTIVE_VERSION };
+</script>
+<script>/* ============================================================
+   Request Hub — user interface (plain JavaScript, no libraries)
+   ============================================================ */
+'use strict';
+
+const S = { store: null, db: null, me: null, stale: false, lastSaved: null };
+const $app = () => document.getElementById('app');
+const commit = makeCommitter(() => S.store, db => { S.db = db; S.lastSaved = new Date(); S.stale = false; });
+
+/* ---------- helpers ---------- */
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function fmt(ts, withSeconds) {
+  if (!ts) return '—';
+  const d = new Date(ts);
+  const txt = d.toLocaleString(undefined, { year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', second: withSeconds ? '2-digit' : undefined });
+  return `<time datetime="${esc(ts)}" title="UTC: ${esc(ts.replace('T', ' ').replace(/\.\d+Z$/, ' UTC'))}">${esc(txt)}</time>`;
+}
+function ago(ts) {
+  const s = (Date.now() - new Date(ts)) / 1000;
+  if (s < 60) return 'just now';
+  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+  return `${Math.floor(s / 86400)} d ago`;
+}
+const TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return 'local time'; } })();
+function me() { return Q.user(S.db, S.me); }
+function uname(id) { const u = Q.user(S.db, id); return u ? esc(u.name) : 'Unknown'; }
+function uemail(id) { const u = Q.user(S.db, id); return u ? esc(u.email) : ''; }
+function statusClass(s) {
+  return ({
+    'Pending approval': 'st-pending', 'Pending': 'st-pending', 'Approved': 'st-approved', 'Requirement gathering': 'st-active', 'In progress': 'st-active',
+    'In development': 'st-active', 'Testing': 'st-test', 'Completed': 'st-done', 'Needs fixes': 'st-warn', 'On hold': 'st-hold',
+    'Deprecated': 'st-muted', 'Rejected': 'st-bad', 'Cancelled': 'st-muted', 'Active': 'st-active', 'Removed': 'st-muted',
+  })[s] || 'st-muted';
+}
+const badge = (s, cls) => `<span class="badge ${cls || statusClass(s)}">${esc(s)}</span>`;
+const prioBadge = p => `<span class="badge pr-${esc(p).toLowerCase()}">${esc(p)}</span>`;
+const typeBadge = t => `<span class="badge tp">${esc(t)}</span>`;
+function linkProject(p) { return p ? `<a href="#/project/${p.id}" class="code">${esc(p.code)}</a>` : '—'; }
+function linkVersion(v) { return v ? `<a href="#/version/${v.id}" class="code">v${v.no}</a>` : '—'; }
+function linkTeam(t) { return t ? `<a href="#/team/${t.id}">${esc(t.name)}</a> <span class="code muted">${esc(t.short)}</span>` : '—'; }
+function empty(msg) { return `<div class="empty">${msg}</div>`; }
+
+/** One form field with label, input and an example line underneath. */
+function field({ label, name, type = 'text', value = '', example = '', required = false, attrs = '', options = [], hint = '' }) {
+  const id = 'f_' + name + '_' + Math.random().toString(36).slice(2, 7);
+  const req = required ? ' <span class="req" title="Required">*</span>' : '';
+  let input;
+  if (type === 'textarea') input = `<textarea id="${id}" name="${name}" ${required ? 'required' : ''} ${attrs}>${esc(value)}</textarea>`;
+  else if (type === 'select') input = `<select id="${id}" name="${name}" ${required ? 'required' : ''} ${attrs}>${options.map(o => { const [v, l] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}" ${String(v) === String(value) ? 'selected' : ''}>${esc(l)}</option>`; }).join('')}</select>`;
+  else if (type === 'radio') input = `<div class="radios" role="radiogroup">${options.map(o => { const [v, l, sub] = Array.isArray(o) ? o : [o, o]; return `<label class="radio"><input type="radio" name="${name}" value="${esc(v)}" ${String(v) === String(value) ? 'checked' : ''} ${required ? 'required' : ''} ${attrs}><span>${esc(l)}${sub ? `<small>${esc(sub)}</small>` : ''}</span></label>`; }).join('')}</div>`;
+  else input = `<input id="${id}" name="${name}" type="${type}" value="${esc(value)}" ${required ? 'required' : ''} ${attrs}>`;
+  const lab = type === 'radio' ? `<div class="label">${esc(label)}${req}</div>` : `<label class="label" for="${id}">${esc(label)}${req}</label>`;
+  return `<div class="field">${lab}${input}${example ? `<div class="example">${esc(example)}</div>` : ''}${hint ? `<div class="hint">${hint}</div>` : ''}</div>`;
+}
+
+function toast(msg, kind = 'ok') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + kind; el.textContent = msg;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => el.classList.add('show'), 10);
+  setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 300); }, kind === 'err' ? 6500 : 3000);
+}
+async function run(action, args, { msg, go, keep } = {}) {
+  try {
+    const out = await commit(action, args, S.me);
+    if (msg) toast(typeof msg === 'function' ? msg(out.result) : msg);
+    if (go) { const target = typeof go === 'function' ? go(out.result) : go; if (location.hash === target) render(); else location.hash = target; }
+    else if (!keep) render();
+    return out;
+  } catch (e) {
+    console.error(e);
+    toast(e instanceof UserError ? e.message : 'Could not save: ' + (e.message || e), 'err');
+    return null;
+  }
+}
+
+/* ---------- routing ---------- */
+function route() {
+  const h = location.hash.replace(/^#\/?/, '');
+  const [path, qs] = h.split('?');
+  const parts = path.split('/').filter(Boolean);
+  return { name: parts[0] || 'home', id: parts[1], q: new URLSearchParams(qs || '') };
+}
+const FORM_ROUTES = ['new-team', 'new-project', 'new-version', 'edit-version'];
+
+function render() {
+  if (!S.store) return renderConnect();
+  if (!S.db || !S.me || !me()) return renderLogin();
+  const r = route();
+  const pages = { home: pHome, teams: pTeams, team: pTeam, 'new-team': pNewTeam, project: pProject, 'new-project': pNewProject, version: pVersion, 'new-version': pNewVersion, 'edit-version': pEditVersion, approvals: pApprovals, activity: pActivity, log: pLog, settings: pSettings, search: pSearch };
+  const fn = pages[r.name] || pHome;
+  let body;
+  try { body = fn(r); } catch (e) { console.error(e); body = `<div class="card">${empty('This page could not be shown: ' + esc(e.message))}</div>`; }
+  const scroll = window.scrollY;
+  $app().innerHTML = shell(r, body);
+  if (S._keepScroll) window.scrollTo(0, scroll);
+  S._keepScroll = false;
+  const auto = $app().querySelector('[autofocus]'); if (auto) auto.focus();
+}
+
+function shell(r, body) {
+  const u = me();
+  const pend = pendingForApprover(S.db, u.id).length;
+  const unread = notificationsFor(S.db, u.id).filter(e => e.seq > (u.notifSeen || 0)).length;
+  const nav = (n, label, count) => `<a href="#/${n}" class="${r.name === n || (n === 'teams' && r.name === 'team') ? 'on' : ''}">${label}${count ? `<span class="count">${count}</span>` : ''}</a>`;
+  return `
+  <header class="top">
+    <a class="brand" href="#/home"><span class="logo">RH</span><span>${APP_NAME}</span></a>
+    <nav>${nav('home', 'Home')}${nav('teams', 'Teams')}${nav('approvals', 'Approvals', pend)}${nav('activity', 'Activity', unread)}${nav('log', 'Log')}${nav('settings', 'Settings')}</nav>
+    <form class="search" data-form="search"><input type="search" name="q" placeholder="Search e.g. FIN-000012 or invoice" value="${esc(r.name === 'search' ? r.q.get('q') || '' : '')}" aria-label="Search"></form>
+    <div class="who"><span title="${esc(u.email)}">${esc(u.name)}</span><button class="link" data-act="logout">Sign out</button></div>
+  </header>
+  ${S.stale ? `<div class="stale">Someone else made changes. <button class="btn sm" data-act="refresh">Load latest</button></div>` : ''}
+  <main>${body}</main>
+  <footer class="foot">Database: <b>${esc(S.store.name)}</b>${S.store.kind === 'browser' ? ' (only on this browser)' : ''} · rev ${S.db.meta.rev} · Times shown in your time zone (${esc(TZ)}); hover a time to see UTC.</footer>`;
+}
+
+/* ============================================================
+   CONNECT + LOGIN
+   ============================================================ */
+const FS_OK = 'showOpenFilePicker' in window;
+async function renderConnect() {
+  let saved = null;
+  try { saved = FS_OK ? await idb.get('handle') : null; } catch { }
+  $app().innerHTML = `
+  <div class="center"><div class="card narrow">
+    <div class="brand big"><span class="logo">RH</span><span>${APP_NAME}</span></div>
+    <p class="lead">Software & automation requests — one place for teams, projects, versions, approvals and discussion.</p>
+    <h3>Connect to the database file</h3>
+    <p class="muted">All data is kept in one <b>.json</b> database file. Put it in a <b>shared network folder</b> so everyone uses the same file, or on your own laptop if only you use it.</p>
+    ${FS_OK ? `
+      ${saved ? `<button class="btn primary block" data-act="reconnect">Reconnect to “${esc(saved.name)}”</button>` : ''}
+      <button class="btn ${saved ? '' : 'primary'} block" data-act="open-db">Open existing database file…</button>
+      <button class="btn block" data-act="new-db">Create a new database file…</button>
+      <div class="example">First time? Click “Create a new database file”, name it e.g. <b>request-hub-database.json</b> and save it in the shared folder. Everyone else then uses “Open existing database file”.</div>
+    ` : `<div class="warn">This browser cannot save to a file. Please open this page in <b>Microsoft Edge</b> or <b>Google Chrome</b>. You can still try it out in browser-only mode below.</div>`}
+    <details class="mt"><summary>Other options</summary>
+      <button class="btn block" data-act="browser-db">Use this browser only (for testing)</button>
+      <div class="example">Data stays inside this browser on this computer only. You can download it later in Settings.</div>
+    </details>
+  </div></div>`;
+}
+async function connect(store) {
+  try {
+    let db = await store.read();
+    if (!db) { db = newDb(); await store.write(db); }
+    S.store = store; S.db = db;
+    const sess = JSON.parse(sessionStorage.getItem('rh-session') || 'null');
+    if (sess && Q.user(db, sess.userId)) S.me = sess.userId;
+    render();
+  } catch (e) { console.error(e); toast(e instanceof UserError ? e.message : 'Could not open the file: ' + e.message, 'err'); }
+}
+const pickerOpts = { types: [{ description: 'Request Hub database', accept: { 'application/json': ['.json'] } }] };
+
+function renderLogin(step = 'email', email = '') {
+  const last = localStorage.getItem('rh-last-email') || '';
+  $app().innerHTML = `
+  <div class="center"><div class="card narrow">
+    <div class="brand big"><span class="logo">RH</span><span>${APP_NAME}</span></div>
+    ${step === 'email' ? `
+      <h3>Sign in</h3>
+      <form data-form="login">
+        ${field({ label: 'Work email', name: 'email', type: 'email', value: email || last, required: true, example: 'e.g. anna.schmidt@company.com', attrs: 'autofocus autocomplete="email"' })}
+        <button class="btn primary block">Continue</button>
+      </form>` : `
+      <h3>Create your account</h3>
+      <p class="muted">No account found for <b>${esc(email)}</b>. Add your name to create one.</p>
+      <form data-form="register">
+        <input type="hidden" name="email" value="${esc(email)}">
+        ${field({ label: 'Full name', name: 'name', required: true, example: 'e.g. Anna Schmidt', attrs: 'autofocus autocomplete="name"' })}
+        <button class="btn primary block">Create account and sign in</button>
+        <button type="button" class="btn link block" data-act="login-back">Use a different email</button>
+      </form>`}
+    <p class="muted small mt">Every sign-in and action is recorded with a timestamp. Database: <b>${esc(S.store.name)}</b></p>
+  </div></div>`;
+  const a = $app().querySelector('[autofocus]'); if (a) a.focus();
+}
+function setSession(userId) {
+  S.me = userId;
+  sessionStorage.setItem('rh-session', JSON.stringify({ userId }));
+  localStorage.setItem('rh-last-email', Q.user(S.db, userId).email);
+}
+
+/* ============================================================
+   PAGES
+   ============================================================ */
+function pHome() {
+  const u = me(), db = S.db;
+  const teams = Q.myTeams(db, u.id);
+  const pend = pendingForApprover(db, u.id);
+  const notes = notificationsFor(db, u.id);
+  const unread = notes.filter(e => e.seq > (u.notifSeen || 0));
+  const mine = db.projects.filter(p => p.requesterId === u.id);
+  const swTeams = teams.filter(t => t.kind === 'Software').map(t => t.id);
+  const working = db.assignments.filter(a => a.status === 'Active' && swTeams.includes(a.teamId)).map(a => Q.project(db, a.projectId));
+  return `
+  <div class="pagehead"><div><h1>Hello, ${esc(u.name.split(' ')[0])}</h1><p class="muted">What would you like to do?</p></div>
+    <div class="actions"><a class="btn primary" href="#/new-project">+ New project request</a><a class="btn" href="#/new-team">+ Create team</a></div></div>
+  <div class="stats">
+    <a class="stat" href="#/approvals"><b>${pend.length}</b><span>waiting for your approval</span></a>
+    <a class="stat" href="#/activity"><b>${unread.length}</b><span>unread notifications</span></a>
+    <a class="stat" href="#/teams"><b>${teams.length}</b><span>teams you are in</span></a>
+    <a class="stat" href="#/activity?tab=requests"><b>${mine.length}</b><span>projects you requested</span></a>
+  </div>
+  <div class="grid2">
+    <section class="card"><h2>Your teams</h2>
+      ${teams.length ? `<ul class="list">${teams.map(t => { const m = Q.member(db, t.id, u.id); return `<li>${linkTeam(t)} ${typeBadge(t.kind)} <span class="roles">${m.owner ? badge('Owner', 'role') : ''}${m.approver ? badge('Approver', 'role') : ''}</span></li>`; }).join('')}</ul>`
+      : empty('You are not in any team yet. <a href="#/teams">Find your team</a> and ask to join, or <a href="#/new-team">create one</a>.')}
+    </section>
+    <section class="card"><h2>Latest for you</h2>
+      ${notes.length ? `<ul class="feed">${notes.slice(0, 6).map(feedItem).join('')}</ul><a href="#/activity">See all activity →</a>` : empty('Nothing yet. Turn on “Notify me” on a team, project or version to follow it.')}
+    </section>
+  </div>
+  <section class="card"><h2>Projects you requested</h2>${projectTable(mine)}</section>
+  ${working.length ? `<section class="card"><h2>Projects your software teams work on</h2>${projectTable(working)}</section>` : ''}`;
+}
+
+function projectTable(list, { showTeam = true } = {}) {
+  const db = S.db;
+  list = list.filter(Boolean).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  if (!list.length) return empty('No projects yet.');
+  return `<div class="tablewrap"><table><thead><tr><th>Project no.</th><th>Title</th>${showTeam ? '<th>Team</th>' : ''}<th>Status</th><th>Current version</th><th>Software team</th><th>Created</th></tr></thead><tbody>
+  ${list.map(p => {
+    const cv = Q.currentVersion(db, p.id);
+    const sw = Q.activeAssignments(db, p.id).map(a => esc(Q.team(db, a.teamId).short)).join(', ') || (db.assignments.some(a => a.projectId === p.id && a.status === 'Pending') ? '<span class="muted">waiting</span>' : '—');
+    return `<tr><td>${linkProject(p)}</td><td>${esc(p.title)}</td>${showTeam ? `<td>${esc(Q.team(db, p.teamId).short)}</td>` : ''}<td>${badge(p.status)}</td>
+    <td>${cv ? `${linkVersion(cv)} ${badge(cv.status)}` : '—'}</td><td>${sw}</td><td>${fmt(p.createdAt)}</td></tr>`;
+  }).join('')}</tbody></table></div>`;
+}
+
+function feedItem(e) {
+  const u = me();
+  const unread = e.seq > (u.notifSeen || 0);
+  const href = e.versionId ? `#/version/${e.versionId}` : e.projectId ? `#/project/${e.projectId}` : e.teamId ? `#/team/${e.teamId}` : '#/activity';
+  return `<li class="${unread ? 'unread' : ''}"><a href="${href}"><b>${uname(e.userId)}</b> ${esc(e.summary)}</a><span class="muted small">${fmt(e.ts)} · ${ago(e.ts)}</span></li>`;
+}
+
+/* ---------- teams ---------- */
+function pTeams(r) {
+  const db = S.db, u = me();
+  const showArchived = r.q.get('archived') === '1';
+  const teams = db.teams.filter(t => showArchived || !t.archived).sort((a, b) => a.name.localeCompare(b.name));
+  return `
+  <div class="pagehead"><div><h1>Teams</h1><p class="muted">Business teams request projects. Software teams build them. Every team has at least one owner and one approver.</p></div>
+  <div class="actions"><a class="btn primary" href="#/new-team">+ Create team</a></div></div>
+  <section class="card">
+  <div class="filterbar"><input type="search" placeholder="Filter teams… e.g. finance or FIN" data-filter="teams-table"><label class="check"><input type="checkbox" data-act="toggle-archived" ${showArchived ? 'checked' : ''}> Show archived</label></div>
+  ${teams.length ? `<div class="tablewrap"><table id="teams-table"><thead><tr><th>Team</th><th>Short name</th><th>Type</th><th>Owners</th><th>Approvers</th><th>Members</th><th>Projects</th><th></th></tr></thead><tbody>
+  ${teams.map(t => {
+    const ms = Q.teamMembers(db, t.id);
+    const m = Q.member(db, t.id, u.id);
+    const pendingJoin = db.approvals.some(a => a.kind === 'join' && a.teamId === t.id && a.requestedBy === u.id && a.status === 'Pending');
+    return `<tr><td><a href="#/team/${t.id}">${esc(t.name)}</a>${t.archived ? ' ' + badge('Archived', 'st-muted') : ''}</td><td class="code">${esc(t.short)}</td><td>${typeBadge(t.kind)}</td>
+      <td>${ms.filter(x => x.owner).map(x => uname(x.userId)).join(', ')}</td><td>${ms.filter(x => x.approver).map(x => uname(x.userId)).join(', ')}</td>
+      <td>${ms.length}</td><td>${db.projects.filter(p => p.teamId === t.id).length}</td>
+      <td>${m ? badge('Member', 'role') : pendingJoin ? badge('Join requested', 'st-pending') : `<a class="btn sm" href="#/team/${t.id}">Ask to join</a>`}</td></tr>`;
+  }).join('')}</tbody></table></div>` : empty('No teams yet. <a href="#/new-team">Create the first team</a>.')}
+  </section>`;
+}
+
+function pNewTeam() {
+  const s = S.db.meta.settings;
+  return `
+  <div class="pagehead"><div><h1>Create a team</h1><p class="muted">You become the first <b>owner</b> and <b>approver</b>. You can add more owners, approvers and members afterwards.</p></div></div>
+  <form class="card form" data-form="createTeam">
+    ${field({ label: 'Team name', name: 'name', required: true, example: 'e.g. Finance Operations', attrs: 'maxlength="60" autofocus' })}
+    ${field({ label: 'Team short name (unique ID)', name: 'short', required: true, example: `e.g. FINOPS — ${s.shortMin}–${s.shortMax} capital letters, no spaces, numbers or symbols. Used in project numbers like FINOPS-${pad(1, s.projectDigits)}.`, attrs: `maxlength="${s.shortMax}" pattern="[A-Z]{${s.shortMin},${s.shortMax}}" data-upper autocomplete="off"` })}
+    ${field({ label: 'Team type', name: 'kind', type: 'radio', required: true, value: 'Business', options: [['Business', 'Business team', 'Requests automations and software'], ['Software', 'Software / developer team', 'Builds and solves requests (can also request)']] })}
+    ${field({ label: 'Description', name: 'description', type: 'textarea', example: 'e.g. Handles invoices, payments and month-end closing for Germany.', attrs: 'maxlength="500" rows="3"' })}
+    <div class="formactions"><button class="btn primary">Create team</button><a class="btn" href="#/teams">Cancel</a></div>
+  </form>`;
+}
+
+function pTeam(r) {
+  const db = S.db, u = me();
+  const t = Q.team(db, r.id);
+  if (!t) return empty('Team not found.');
+  const m = Q.member(db, t.id, u.id);
+  const isOwner = !!m?.owner, isAppr = !!m?.approver;
+  const ms = Q.teamMembers(db, t.id).map(x => ({ ...x, u: Q.user(db, x.userId) })).sort((a, b) => (b.owner - a.owner) || (b.approver - a.approver) || a.u.name.localeCompare(b.u.name));
+  const projects = db.projects.filter(p => p.teamId === t.id);
+  const working = t.kind === 'Software' ? db.assignments.filter(a => a.teamId === t.id && ['Active', 'Pending'].includes(a.status)).map(a => Q.project(db, a.projectId)) : [];
+  const joins = db.approvals.filter(a => a.kind === 'join' && a.teamId === t.id && a.status === 'Pending');
+  const myJoin = joins.find(a => a.requestedBy === u.id);
+  const s = db.meta.settings;
+  return `
+  <div class="pagehead"><div><h1>${esc(t.name)} <span class="code muted">${esc(t.short)}</span> ${typeBadge(t.kind)} ${t.archived ? badge('Archived', 'st-muted') : ''}</h1>
+    <p class="muted">${esc(t.description) || 'No description.'} · Created ${fmt(t.createdAt)} by ${uname(t.createdBy)}</p></div>
+    <div class="actions">${followBox('team', t.id)}${m && !t.archived ? `<a class="btn primary" href="#/new-project?team=${t.id}">+ New project request</a>` : ''}</div></div>
+
+  ${!m ? `<section class="card">${myJoin ? `<p>Your request to join is waiting for an owner or approver.</p>` : `
+    <form data-form="requestJoin" class="inline-form"><input type="hidden" name="teamId" value="${t.id}">
+      ${field({ label: 'Why do you want to join? (optional)', name: 'reason', example: 'e.g. I work in accounts payable and will request automations.' })}
+      <button class="btn primary">Ask to join this team</button></form>`}</section>` : ''}
+
+  ${(isOwner || isAppr) ? `<details class="card"><summary><b>Edit team details</b></summary>
+    <form data-form="updateTeam" class="form mt"><input type="hidden" name="teamId" value="${t.id}">
+      ${field({ label: 'Team name', name: 'name', value: t.name, required: true, example: 'e.g. Finance Operations' })}
+      ${field({ label: 'Team short name', name: 'short', value: t.short, required: true, example: `e.g. FINOPS — ${s.shortMin}–${s.shortMax} capital letters. Existing project numbers keep their old short name.`, attrs: `maxlength="${s.shortMax}" pattern="[A-Z]{${s.shortMin},${s.shortMax}}" data-upper` })}
+      ${field({ label: 'Description', name: 'description', type: 'textarea', value: t.description, example: 'e.g. Handles invoices and payments.', attrs: 'rows="2"' })}
+      <div class="formactions"><button class="btn primary">Save changes</button>
+      ${isOwner ? `<button type="button" class="btn danger-outline" data-act="archive-team" data-id="${t.id}" data-on="${t.archived ? '0' : '1'}">${t.archived ? 'Restore team' : 'Archive team'}</button>` : ''}</div>
+    </form></details>` : ''}
+
+  <section class="card"><h2>Members <span class="muted">(${ms.length})</span></h2>
+    <div class="tablewrap"><table><thead><tr><th>Name</th><th>Email</th><th>Owner</th><th>Approver</th><th>Joined</th><th></th></tr></thead><tbody>
+    ${ms.map(x => `<tr><td>${esc(x.u.name)}${x.u.registered ? '' : ' <span class="muted small">(not signed in yet)</span>'}</td><td>${esc(x.u.email)}</td>
+      <td><input type="checkbox" data-act="role" data-team="${t.id}" data-user="${x.userId}" data-role="owner" ${x.owner ? 'checked' : ''} ${isOwner ? '' : 'disabled'} aria-label="Owner"></td>
+      <td><input type="checkbox" data-act="role" data-team="${t.id}" data-user="${x.userId}" data-role="approver" ${x.approver ? 'checked' : ''} ${isOwner ? '' : 'disabled'} aria-label="Approver"></td>
+      <td>${fmt(x.joinedAt)}</td>
+      <td>${x.userId === u.id ? `<button class="btn sm" data-act="remove-member" data-team="${t.id}" data-user="${x.userId}" data-self="1">Leave team</button>` : isOwner ? `<button class="btn sm danger-outline" data-act="remove-member" data-team="${t.id}" data-user="${x.userId}">Remove</button>` : ''}</td></tr>`).join('')}
+    </tbody></table></div>
+    ${isOwner ? '<p class="muted small">Tick the boxes to change roles. A person can be owner and approver. The team always keeps at least one owner and one approver.</p>' : ''}
+    ${(isOwner || isAppr) ? `<form data-form="addMember" class="inline-form mt"><input type="hidden" name="teamId" value="${t.id}">
+      ${field({ label: 'Add member by email', name: 'email', type: 'email', required: true, example: 'e.g. lukas.meyer@company.com — they get access the next time they sign in with this email.' })}
+      ${isOwner ? `<div class="field"><div class="label">Give roles</div><div class="radios"><label class="check"><input type="checkbox" name="owner"> Owner</label><label class="check"><input type="checkbox" name="approver"> Approver</label></div><div class="example">Leave both empty for a normal member.</div></div>` : ''}
+      <button class="btn">Add member</button></form>` : ''}
+    ${joins.length && (isOwner || isAppr) ? `<div class="notice mt">${joins.length} join request(s) waiting. <a href="#/approvals">Review in Approvals →</a></div>` : ''}
+  </section>
+
+  <section class="card"><h2>Projects owned by this team <span class="muted">(${projects.length})</span></h2>${projectTable(projects, { showTeam: false })}</section>
+  ${t.kind === 'Software' ? `<section class="card"><h2>Projects this team works on</h2>${projectTable(working)}</section>` : ''}
+  ${(isOwner || isAppr) ? historyBlock(e => e.teamId === t.id, 'Team history') : ''}`;
+}
+
+/* ---------- follow box ---------- */
+function followBox(entity, refId) {
+  const on = isSubscribed(S.db, S.me, entity, refId);
+  return `<label class="follow" title="Get a notification in Activity when anything changes here"><input type="checkbox" data-act="follow" data-entity="${entity}" data-id="${refId}" ${on ? 'checked' : ''}> Notify me</label>`;
+}
+
+/* ---------- version form (shared by new project, new version, edit version) ---------- */
+function versionFields(project, v, { first = false } = {}) {
+  v = v || {};
+  const vs = project ? Q.projectVersions(S.db, project.id).filter(x => x.id !== v.id) : [];
+  const type = first ? 'New' : (v.type || 'Update');
+  const items = v.items && v.items.length ? v.items : [{}];
+  const metrics = v.metrics && v.metrics.length ? v.metrics : [{ name: 'Time spent per month', type: 'hours' }];
+  return `
+  ${first ? '' : field({ label: 'What kind of version is this?', name: 'type', type: 'radio', value: type, required: true, attrs: 'data-vtype', options: [['Update', 'Update', 'Change to how something works'], ['Feature upgrade', 'Feature upgrade', 'Adds something new'], ['Fix', 'Fix', 'Something is broken or wrong'], ['New', 'New', 'A new separate part']] })}
+  ${first ? '' : `<div class="field linkfield" ${type === 'New' ? 'hidden' : ''}>
+    <label class="label">Linked to version${type === 'Fix' ? ' <span class="req">*</span>' : ''}</label>
+    <select name="linkedVersionId"><option value="">— not linked —</option>${vs.map(x => `<option value="${x.id}" ${x.id === v.linkedVersionId ? 'selected' : ''}>v${x.no} — ${esc(x.title)} (${esc(x.status)})</option>`).join('')}</select>
+    <div class="example">e.g. choose “v1 — Invoice export” if this fixes or extends v1. Required for a Fix.</div></div>`}
+  ${field({ label: 'Version title', name: 'vtitle', value: v.title, required: true, example: 'e.g. Automatic monthly invoice export to Excel', attrs: 'maxlength="150"' })}
+  <div class="grid2">
+  ${field({ label: 'Priority', name: 'priority', type: 'radio', value: v.priority || 'Medium', required: true, options: PRIORITIES.map(p => [p, p]), example: 'Critical = work is blocked or legal deadline.' })}
+  ${field({ label: 'Wanted by (optional)', name: 'targetDate', type: 'date', value: v.targetDate, example: 'e.g. the month-end close date you need it for' })}
+  </div>
+  ${field({ label: 'Impact', name: 'impact', type: 'radio', value: v.impact || 3, required: true, options: IMPACTS.map(([n, l, d]) => [n, `${n} · ${l}`, d]) })}
+  ${field({ label: 'People affected (optional)', name: 'peopleAffected', type: 'number', value: v.peopleAffected ?? '', example: 'e.g. 12 — how many people will use or benefit from this', attrs: 'min="0" step="1"' })}
+
+  <div class="subhead"><h3>Requirement items</h3><p class="muted">List each thing this version should do. For each one: how it is done today, how it should work, and any ideas.</p></div>
+  <div class="rows" data-rows="items">${items.map(itemRow).join('')}</div>
+  <button type="button" class="btn sm" data-act="add-item">+ Add requirement item</button>
+
+  <div class="subhead"><h3>Measurements (time / FTE saved and more)</h3><p class="muted">First choose the <b>type</b> of each measurement — the input boxes change to match. Give today’s value and the value you expect after.</p></div>
+  <div class="rows" data-rows="metrics">${metrics.map(metricRow).join('')}</div>
+  <div class="btnrow"><button type="button" class="btn sm" data-act="add-metric" data-preset="hours">+ Hours saved</button><button type="button" class="btn sm" data-act="add-metric" data-preset="fte">+ FTE saved</button><button type="button" class="btn sm" data-act="add-metric" data-preset="">+ Other measurement</button></div>
+
+  ${field({ label: 'Done when… (acceptance criteria, optional)', name: 'acceptance', type: 'textarea', value: v.acceptance, example: 'e.g. The export runs on the 1st of each month and the totals match the ERP report.', attrs: 'rows="3"' })}`;
+}
+function itemRow(it = {}) {
+  const rid = it.id || uid();
+  return `<div class="row item" data-row="${rid}">
+    <div class="rowhead"><b class="rownum"></b><button type="button" class="link danger" data-act="remove-row" title="Remove this item">Remove</button></div>
+    <div class="grid2">
+      ${field({ label: 'What (short name)', name: 'what', value: it.what, required: true, example: 'e.g. Export open invoices' })}
+      ${field({ label: 'Need', name: 'need_' + rid, type: 'radio', value: it.need || 'Must have', options: ['Must have', 'Nice to have'] })}
+    </div>
+    <div class="grid3">
+      ${field({ label: 'How is it done today?', name: 'current', type: 'textarea', value: it.current, example: 'e.g. Copy each invoice from SAP into Excel by hand, ~2 h per day.', attrs: 'rows="3"' })}
+      ${field({ label: 'How should it work?', name: 'expected', type: 'textarea', value: it.expected, required: true, example: 'e.g. One click creates the Excel file with all open invoices.', attrs: 'rows="3"' })}
+      ${field({ label: 'Ideas (optional)', name: 'ideas', type: 'textarea', value: it.ideas, example: 'e.g. Could use the SAP report ZINV01 as the source.', attrs: 'rows="3"' })}
+    </div></div>`;
+}
+function metricRow(m = {}) {
+  const rid = m.id || uid();
+  const type = m.type || 'number';
+  return `<div class="row metric" data-row="${rid}">
+    <div class="rowhead"><b class="rownum"></b><button type="button" class="link danger" data-act="remove-row">Remove</button></div>
+    <div class="grid3">
+      ${field({ label: 'Measurement name', name: 'mname', value: m.name, required: true, example: 'e.g. Time spent on invoice export' })}
+      ${field({ label: 'Type', name: 'mtype', type: 'select', value: type, options: Object.entries(METRIC_TYPES).map(([k, d]) => [k, d.label]), attrs: 'data-mtype', example: 'Choose first — the boxes below adapt' })}
+      <div class="munit" ${['number', 'currency'].includes(type) ? '' : 'hidden'}>${field({ label: 'Unit', name: 'munit', value: m.unit, example: type === 'currency' ? 'e.g. EUR per year' : 'e.g. invoices per month' })}</div>
+    </div>
+    <div class="grid2 mvalues">${metricInputs(rid, type, m)}</div></div>`;
+}
+function metricInputs(rid, type, m = {}) {
+  const ex = METRIC_TYPES[type].example;
+  const one = (which, label, val, req) => {
+    const nm = `m${which}_${rid}`;
+    if (type === 'yesno') return field({ label, name: nm, type: 'radio', value: val, required: req, options: ['Yes', 'No'], example: ex });
+    if (type === 'text') return field({ label, name: nm, value: val, required: req, example: ex });
+    if (type === 'date') return field({ label, name: nm, type: 'date', value: val, required: req, example: ex });
+    const step = 'any';
+    const extra = type === 'percentage' ? 'min="0" max="100"' : 'min="0"';
+    const suffix = { hours: 'h', fte: 'FTE', percentage: '%' }[type];
+    return field({ label: label + (suffix ? ` (${suffix})` : ''), name: nm, type: 'number', value: val, required: req, example: ex, attrs: `step="${step}" ${extra}` });
+  };
+  return one('cur', 'Today (current value)', m.current, false) + one('exp', 'Expected after', m.expected, true);
+}
+function readVersionForm(form) {
+  const fd = new FormData(form);
+  const out = {
+    type: fd.get('type') || 'New', linkedVersionId: fd.get('linkedVersionId') || null, title: fd.get('vtitle'),
+    priority: fd.get('priority'), impact: fd.get('impact'), targetDate: fd.get('targetDate'), peopleAffected: fd.get('peopleAffected'),
+    acceptance: fd.get('acceptance'), items: [], metrics: [],
+  };
+  form.querySelectorAll('[data-rows="items"] .row').forEach(row => {
+    const rid = row.dataset.row, g = n => row.querySelector(`[name="${n}"]`)?.value ?? '';
+    const need = row.querySelector(`[name="need_${rid}"]:checked`)?.value;
+    out.items.push({ id: rid, what: g('what'), need, current: g('current'), expected: g('expected'), ideas: g('ideas') });
+  });
+  form.querySelectorAll('[data-rows="metrics"] .row').forEach(row => {
+    const rid = row.dataset.row, type = row.querySelector('[name="mtype"]').value;
+    const val = w => { const r = row.querySelector(`[name="m${w}_${rid}"]:checked`) || row.querySelector(`[name="m${w}_${rid}"]:not([type=radio])`); return r ? r.value : ''; };
+    out.metrics.push({ id: rid, name: row.querySelector('[name="mname"]').value, type, unit: row.querySelector('[name="munit"]')?.value || '', current: val('cur'), expected: val('exp') });
+  });
+  return out;
+}
+function numberRows(form) {
+  form.querySelectorAll('[data-rows]').forEach(c => c.querySelectorAll('.row').forEach((r, i) => { r.querySelector('.rownum').textContent = (c.dataset.rows === 'items' ? 'Item ' : 'Measurement ') + (i + 1); }));
+}
+
+/* ---------- projects ---------- */
+function pNewProject(r) {
+  const db = S.db, u = me();
+  const teams = Q.myTeams(db, u.id);
+  if (!teams.length) return `<div class="card">${empty('You need to be a member of a team to request a project. <a href="#/teams">Find your team</a> or <a href="#/new-team">create one</a>.')}</div>`;
+  const pre = r.q.get('team') || teams[0].id;
+  const t = Q.team(db, pre) || teams[0];
+  return `
+  <div class="pagehead"><div><h1>New project request</h1><p class="muted">Describe the project and its first version (v1). An approver of your team will review it. Fields with <span class="req">*</span> are required.</p></div></div>
+  <form class="card form" data-form="createProject">
+    <h2>1 · Project</h2>
+    ${field({ label: 'Team', name: 'teamId', type: 'select', value: t.id, required: true, options: teams.map(x => [x.id, `${x.name} (${x.short})`]), attrs: 'data-team-select', example: 'Only teams you are a member of are listed.' })}
+    <div class="numprev">Project number will be: <b class="code" data-numprev>${esc(t.short)}-${pad(t.nextNo, db.meta.settings.projectDigits)}</b> <span class="muted small">(final number given when you submit)</span></div>
+    ${field({ label: 'Project title', name: 'title', required: true, example: 'e.g. Invoice processing automation', attrs: 'maxlength="150" autofocus' })}
+    ${field({ label: 'Business goal — why is this needed?', name: 'summary', type: 'textarea', required: true, example: 'e.g. We spend about 40 hours a month copying invoices by hand and make 5–10 errors a month.', attrs: 'rows="3"' })}
+    ${field({ label: 'Systems or tools involved (optional)', name: 'systems', example: 'e.g. SAP, Excel, Outlook, SharePoint' })}
+    ${field({ label: 'Data sensitivity', name: 'sensitivity', type: 'radio', required: true, value: 'Internal', options: [['Public', 'Public', 'No restriction'], ['Internal', 'Internal', 'Company only'], ['Confidential', 'Confidential', 'Customer or financial data'], ['Strictly confidential', 'Strictly confidential', 'Personal / HR / legal']] })}
+    <h2 class="mt">2 · First version (v1)</h2>
+    ${versionFields(null, null, { first: true })}
+    <div class="formactions"><button class="btn primary">Submit for approval</button><a class="btn" href="#/home">Cancel</a></div>
+  </form>`;
+}
+
+function pProject(r) {
+  const db = S.db, u = me();
+  const p = Q.project(db, r.id);
+  if (!p) return empty('Project not found.');
+  const t = Q.team(db, p.teamId);
+  const roles = Q.rolesOnProject(db, p, u.id);
+  const canEdit = Q.canWorkOn(db, p, u.id);
+  const vs = Q.projectVersions(db, p.id);
+  const assigns = db.assignments.filter(a => a.projectId === p.id && a.status !== 'Removed' && a.status !== 'Rejected');
+  const pa = Q.pendingApprovalFor(db, 'project', p.id);
+  const swTeams = db.teams.filter(x => x.kind === 'Software' && !x.archived && !assigns.some(a => a.teamId === x.id));
+  const allowed = allowedProjectStatuses(db, p, u.id);
+  const roleList = Object.entries({ Requester: roles.requester, Owner: roles.owner, Approver: roles.approver, Developer: roles.developer }).filter(([, v]) => v).map(([k]) => badge(k, 'role')).join('');
+  const canAddVersion = (canEdit || roles.member) && !['Pending approval', 'Rejected', 'Cancelled'].includes(p.status);
+  return `
+  <div class="crumbs">${linkTeam(t)} ›</div>
+  <div class="pagehead"><div><h1><span class="code">${esc(p.code)}</span> ${esc(p.title)}</h1>
+    <p>${badge(p.status)} ${roleList} <span class="muted">Requested by ${uname(p.requesterId)} · ${fmt(p.createdAt)} · updated ${ago(p.updatedAt)}</span></p></div>
+    <div class="actions">${followBox('project', p.id)}${canAddVersion ? `<a class="btn primary" href="#/new-version?project=${p.id}">+ New version</a>` : ''}</div></div>
+  ${pa ? `<div class="notice">Waiting for approval by a ${esc(t.name)} approver.${roles.approver ? ` <button class="btn sm primary" data-act="decide-one" data-id="${pa.id}" data-d="Approved">Approve</button> <a class="btn sm" href="#/approvals">Reject / bulk…</a>` : ''}</div>` : ''}
+
+  <div class="grid2">
+  <section class="card"><h2>Overview</h2>
+    <dl class="dl"><dt>Business goal</dt><dd class="pre">${esc(p.summary)}</dd><dt>Systems</dt><dd>${esc(p.systems) || '—'}</dd><dt>Data sensitivity</dt><dd>${esc(p.sensitivity)}</dd><dt>Team</dt><dd>${linkTeam(t)}</dd></dl>
+    ${canEdit ? `<details><summary>Edit project details</summary><form data-form="updateProject" class="form mt"><input type="hidden" name="projectId" value="${p.id}">
+      ${field({ label: 'Project title', name: 'title', value: p.title, required: true, example: 'e.g. Invoice processing automation' })}
+      ${field({ label: 'Business goal', name: 'summary', type: 'textarea', value: p.summary, required: true, example: 'e.g. We spend 40 h a month copying invoices.', attrs: 'rows="3"' })}
+      ${field({ label: 'Systems', name: 'systems', value: p.systems, example: 'e.g. SAP, Excel' })}
+      ${field({ label: 'Data sensitivity', name: 'sensitivity', type: 'radio', value: p.sensitivity, options: SENSITIVITY })}
+      <button class="btn primary">Save changes</button></form></details>` : ''}
+  </section>
+  <section class="card"><h2>Status</h2>
+    <p>Current: ${badge(p.status)}</p>
+    ${allowed.length ? statusForm('setProjectStatus', 'projectId', p.id, allowed) : `<p class="muted small">${p.status === 'Pending approval' ? 'Status can change after approval.' : 'You cannot change the status of this project.'}</p>`}
+    <h3 class="mt">Software teams</h3>
+    ${assigns.length ? `<ul class="list">${assigns.map(a => `<li>${linkTeam(Q.team(db, a.teamId))} ${badge(a.status === 'Pending' ? 'Waiting for approval' : 'Active', a.status === 'Pending' ? 'st-pending' : 'st-active')}
+      ${a.status === 'Active' && (roles.owner || roles.approver || Q.isOwner(db, a.teamId, u.id)) ? `<button class="link danger small" data-act="end-assign" data-id="${a.id}">remove</button>` : ''}</li>`).join('')}</ul>` : '<p class="muted">No software team yet.</p>'}
+    ${!['Pending approval', 'Rejected', 'Cancelled'].includes(p.status) && swTeams.length ? `<form data-form="requestAssignment" class="inline-form"><input type="hidden" name="projectId" value="${p.id}">
+      ${field({ label: assigns.length ? 'Add another software team (needs approval)' : 'Pick up / assign a software team', name: 'softwareTeamId', type: 'select', options: swTeams.map(x => [x.id, `${x.name} (${x.short})`]), example: 'Software team members can pick up the project themselves. A project team approver confirms.' })}
+      <button class="btn">Request</button></form>` : ''}
+  </section></div>
+
+  <section class="card"><h2>Versions</h2>
+    ${vs.length ? `<div class="tablewrap"><table><thead><tr><th>Version</th><th>Type</th><th>Title</th><th>Linked to</th><th>Status</th><th>Priority</th><th>Impact</th><th>Updated</th></tr></thead><tbody>
+    ${vs.map(v => `<tr class="${ACTIVE_VERSION.includes(v.status) ? 'activerow' : ''}"><td>${linkVersion(v)}</td><td>${typeBadge(v.type)}</td><td>${esc(v.title)}</td><td>${v.linkedVersionId ? linkVersion(Q.version(db, v.linkedVersionId)) : '—'}</td><td>${badge(v.status)}</td><td>${prioBadge(v.priority)}</td><td>${v.impact}/5</td><td>${fmt(v.updatedAt)}</td></tr>`).join('')}
+    </tbody></table></div><p class="muted small">Only one version (other than fixes) can be in Requirement gathering, In development or Testing at a time.</p>` : empty('No versions.')}
+  </section>
+
+  ${thread('project', p.id)}
+  ${historyBlock(e => e.projectId === p.id, 'Project history')}`;
+}
+
+function statusForm(formName, key, id, allowed) {
+  return `<form data-form="${formName}" class="form"><input type="hidden" name="${key}" value="${id}">
+    ${field({ label: 'Change status to', name: 'status', type: 'select', options: [['', '— choose —'], ...allowed.map(s => [s, s])], required: true })}
+    ${field({ label: 'Note (optional, shown in the discussion)', name: 'note', type: 'textarea', example: 'e.g. Waiting for test data from Finance, paused until 15 Jan.', attrs: 'rows="2"' })}
+    <button class="btn">Update status</button></form>`;
+}
+
+/* ---------- versions ---------- */
+function pNewVersion(r) {
+  const p = Q.project(S.db, r.q.get('project'));
+  if (!p) return empty('Project not found.');
+  return `
+  <div class="crumbs">${linkProject(p)} ›</div>
+  <div class="pagehead"><div><h1>New version for <span class="code">${esc(p.code)}</span></h1><p class="muted">${esc(p.title)} · It will get the next version number and needs approval before work starts.</p></div></div>
+  <form class="card form" data-form="createVersion"><input type="hidden" name="projectId" value="${p.id}">
+    ${versionFields(p, null)}
+    <div class="formactions"><button class="btn primary">Submit for approval</button><a class="btn" href="#/project/${p.id}">Cancel</a></div>
+  </form>`;
+}
+function pEditVersion(r) {
+  const v = Q.version(S.db, r.id); if (!v) return empty('Version not found.');
+  const p = Q.project(S.db, v.projectId);
+  return `
+  <div class="crumbs">${linkProject(p)} › ${linkVersion(v)} ›</div>
+  <div class="pagehead"><div><h1>Edit ${esc(p.code)} v${v.no}</h1><p class="muted">Every change is recorded in the history (old and new value).</p></div></div>
+  <form class="card form" data-form="updateVersion"><input type="hidden" name="versionId" value="${v.id}">
+    ${versionFields(p, v, { first: v.no === 1 })}
+    <div class="formactions"><button class="btn primary">Save changes</button><a class="btn" href="#/version/${v.id}">Cancel</a></div>
+  </form>`;
+}
+function metricValue(m, val) {
+  if (val === '' || val == null) return '—';
+  const suf = { hours: ' h', fte: ' FTE', percentage: ' %' }[m.type] || (m.unit ? ' ' + m.unit : '');
+  if (m.type === 'date') return esc(new Date(val + 'T00:00:00').toLocaleDateString());
+  return esc(val) + esc(suf);
+}
+function pVersion(r) {
+  const db = S.db, u = me();
+  const v = Q.version(db, r.id); if (!v) return empty('Version not found.');
+  const p = Q.project(db, v.projectId), t = Q.team(db, p.teamId);
+  const canEdit = Q.canWorkOn(db, p, u.id) && !['Completed', 'Deprecated', 'Rejected'].includes(v.status);
+  const allowed = allowedVersionStatuses(db, v, u.id);
+  const linked = v.linkedVersionId ? Q.version(db, v.linkedVersionId) : null;
+  const linkedFrom = db.versions.filter(x => x.linkedVersionId === v.id);
+  const pa = Q.pendingApprovalFor(db, 'version', v.id) || (v.no === 1 ? Q.pendingApprovalFor(db, 'project', p.id) : null);
+  const isAppr = Q.isApprover(db, p.teamId, u.id);
+  const active = Q.activeMain(db, p.id);
+  return `
+  <div class="crumbs">${linkTeam(t)} › ${linkProject(p)} ›</div>
+  <div class="pagehead"><div><h1><span class="code">${esc(p.code)} v${v.no}</span> ${esc(v.title)}</h1>
+    <p>${badge(v.status)} ${typeBadge(v.type)} ${prioBadge(v.priority)} <span class="muted">Requested by ${uname(v.createdBy)} · ${fmt(v.createdAt)} · updated ${ago(v.updatedAt)}</span></p></div>
+    <div class="actions">${followBox('version', v.id)}${canEdit ? `<a class="btn" href="#/edit-version/${v.id}">Edit requirements</a>` : ''}</div></div>
+  ${pa ? `<div class="notice">Waiting for approval.${isAppr ? ` <button class="btn sm primary" data-act="decide-one" data-id="${pa.id}" data-d="Approved">Approve</button> <a class="btn sm" href="#/approvals">Reject / bulk…</a>` : ''}</div>` : ''}
+  ${linked || linkedFrom.length ? `<div class="links">${linked ? `This ${esc(v.type.toLowerCase())} is linked to ${linkVersion(linked)} “${esc(linked.title)}” ${badge(linked.status)}` : ''}
+    ${linkedFrom.length ? `<div>Linked to this version: ${linkedFrom.map(x => `${linkVersion(x)} ${typeBadge(x.type)} ${badge(x.status)}`).join(' · ')}</div>` : ''}</div>` : ''}
+
+  <div class="grid2">
+  <section class="card"><h2>Summary</h2>
+    <dl class="dl"><dt>Priority</dt><dd>${prioBadge(v.priority)}</dd><dt>Impact</dt><dd>${v.impact}/5 · ${esc(IMPACTS[v.impact - 1][1])}</dd>
+    <dt>People affected</dt><dd>${v.peopleAffected ?? '—'}</dd><dt>Wanted by</dt><dd>${v.targetDate ? esc(new Date(v.targetDate + 'T00:00:00').toLocaleDateString()) : '—'}</dd>
+    <dt>Done when…</dt><dd class="pre">${esc(v.acceptance) || '—'}</dd>${v.completedAt ? `<dt>Completed</dt><dd>${fmt(v.completedAt)}</dd>` : ''}</dl>
+  </section>
+  <section class="card"><h2>Status</h2><p>Current: ${badge(v.status)}</p>
+    ${active && active.id !== v.id && v.type !== 'Fix' && !ACTIVE_VERSION.includes(v.status) ? `<p class="muted small">${linkVersion(active)} is being worked on now (${esc(active.status)}). This version can start once it is Completed, On hold or Deprecated.</p>` : ''}
+    ${allowed.length ? statusForm('setVersionStatus', 'versionId', v.id, allowed) : `<p class="muted small">${v.status === 'Pending approval' ? 'Status can change after approval.' : 'You cannot change this version’s status.'}</p>`}
+  </section></div>
+
+  <section class="card"><h2>Requirement items <span class="muted">(${v.items.length})</span></h2>
+    ${v.items.map((it, i) => `<div class="req-item"><h3>${i + 1}. ${esc(it.what)} ${badge(it.need, it.need === 'Must have' ? 'pr-high' : 'tp')}</h3>
+      <div class="grid3"><div><div class="label">Today</div><p class="pre">${esc(it.current) || '—'}</p></div><div><div class="label">Should work like</div><p class="pre">${esc(it.expected)}</p></div><div><div class="label">Ideas</div><p class="pre">${esc(it.ideas) || '—'}</p></div></div></div>`).join('')}
+  </section>
+
+  <section class="card"><h2>Measurements</h2>
+    ${v.metrics.length ? `<div class="tablewrap"><table><thead><tr><th>Measurement</th><th>Type</th><th>Today</th><th>Expected</th><th>Change</th></tr></thead><tbody>
+    ${v.metrics.map(m => { let ch = ''; if (!['text', 'yesno', 'date'].includes(m.type) && m.current !== '' && m.expected !== '') { const d = +m.expected - +m.current; ch = (d > 0 ? '+' : '') + Math.round(d * 100) / 100; }
+      return `<tr><td>${esc(m.name)}</td><td>${esc(METRIC_TYPES[m.type].label)}</td><td>${metricValue(m, m.current)}</td><td><b>${metricValue(m, m.expected)}</b></td><td>${esc(ch) || '—'}</td></tr>`; }).join('')}
+    </tbody></table></div>` : empty('No measurements.')}
+  </section>
+
+  ${thread('version', v.id)}
+  ${historyBlock(e => e.versionId === v.id, 'Version history')}`;
+}
+
+/* ---------- discussion threads ---------- */
+function thread(entity, refId) {
+  const all = S.db.comments.filter(c => c.entity === entity && c.refId === refId);
+  const top = all.filter(c => !c.parentId).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const replies = id => all.filter(c => c.parentId === id).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const one = c => `<div class="comment ${c.system ? 'sys' : ''}"><div class="chead"><b>${uname(c.userId)}</b> <span class="muted small">${fmt(c.createdAt)}</span></div><div class="pre">${esc(c.body)}</div></div>`;
+  return `<section class="card"><h2>Discussion <span class="muted">(${all.filter(c => !c.system).length})</span></h2>
+    <p class="muted small">Ask questions, clarify or change requirements here. Developers, requesters, owners and approvers all see this thread.</p>
+    ${top.length ? top.map(c => `<div class="thread">${one(c)}<div class="replies">${replies(c.id).map(one).join('')}</div>
+      ${c.system ? '' : `<details class="reply"><summary>Reply</summary><form data-form="addComment" class="inline-form"><input type="hidden" name="entity" value="${entity}"><input type="hidden" name="refId" value="${refId}"><input type="hidden" name="parentId" value="${c.id}">
+        <textarea name="body" rows="2" required placeholder="e.g. Yes — the export should include credit notes too."></textarea><button class="btn sm">Send reply</button></form></details>`}</div>`).join('') : empty('No comments yet.')}
+    <form data-form="addComment" class="form mt"><input type="hidden" name="entity" value="${entity}"><input type="hidden" name="refId" value="${refId}">
+      ${field({ label: 'New comment', name: 'body', type: 'textarea', required: true, example: 'e.g. Should the report also include invoices on hold? Please confirm by Friday.', attrs: 'rows="3"' })}
+      <button class="btn primary">Post comment</button></form></section>`;
+}
+
+function changesHtml(ch) {
+  if (!ch) return '';
+  const show = x => x === null || x === undefined ? '—' : typeof x === 'object' ? `<code>${esc(JSON.stringify(x)).slice(0, 400)}</code>` : esc(x);
+  return `<details><summary>details</summary><table class="mini">${Object.entries(ch).map(([k, [a, b]]) => `<tr><td>${esc(k)}</td><td>${show(a)}</td><td>→</td><td>${show(b)}</td></tr>`).join('')}</table></details>`;
+}
+function historyBlock(filter, title) {
+  const list = S.db.log.filter(filter).sort((a, b) => b.seq - a.seq);
+  return `<details class="card"><summary><b>${esc(title)}</b> <span class="muted">(${list.length} entries)</span></summary>
+    ${logTable(list.slice(0, 200))}</details>`;
+}
+function logTable(list) {
+  if (!list.length) return empty('No entries.');
+  return `<div class="tablewrap"><table><thead><tr><th>When (your time)</th><th>Who</th><th>Action</th><th>What happened</th></tr></thead><tbody>
+  ${list.map(e => `<tr><td class="nowrap">${fmt(e.ts, true)}</td><td>${uname(e.userId)}</td><td><code>${esc(e.action)}</code></td><td>${esc(e.summary)}${changesHtml(e.changes)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ---------- approvals ---------- */
+function approvalRow(a, withBox) {
+  const db = S.db;
+  let what = '', link = '#';
+  if (a.kind === 'project') { const p = Q.project(db, a.refId); link = `#/project/${p.id}`; what = `<b>New project</b> ${linkProject(p)} ${esc(p.title)}<div class="muted small">${esc(p.summary.slice(0, 140))}</div>`; }
+  else if (a.kind === 'version') { const v = Q.version(db, a.refId), p = Q.project(db, v.projectId); link = `#/version/${v.id}`; what = `<b>New version</b> ${linkProject(p)} ${linkVersion(v)} ${typeBadge(v.type)} ${prioBadge(v.priority)} ${esc(v.title)}${v.linkedVersionId ? ` <span class="muted">→ linked to v${Q.version(db, v.linkedVersionId).no}</span>` : ''}`; }
+  else if (a.kind === 'assignment') { const as = db.assignments.find(x => x.id === a.refId), p = Q.project(db, as.projectId); link = `#/project/${p.id}`; what = `<b>${a.extra ? 'Additional software team' : 'Software team'}</b> ${esc(Q.team(db, as.teamId).name)} to work on ${linkProject(p)}`; }
+  else if (a.kind === 'join') { const u = Q.user(db, a.refId); what = `<b>Join request</b> ${esc(u.name)} (${esc(u.email)})${a.reason ? `<div class="muted small">“${esc(a.reason)}”</div>` : ''}`; link = `#/team/${a.teamId}`; }
+  return `<tr>${withBox ? `<td><input type="checkbox" name="ids" value="${a.id}" aria-label="Select"></td>` : ''}<td>${what}</td><td>${linkTeam(Q.team(db, a.teamId))}</td><td>${uname(a.requestedBy)}</td><td>${fmt(a.requestedAt)}</td>
+    ${withBox ? `<td><a href="${link}">Open</a></td>` : `<td>${badge(a.status)}${a.note ? `<div class="muted small">${esc(a.note)}</div>` : ''}</td><td>${a.decidedAt ? fmt(a.decidedAt) : '—'}</td>`}</tr>`;
+}
+function pApprovals() {
+  const db = S.db, u = me();
+  const pend = pendingForApprover(db, u.id).sort((a, b) => a.requestedAt.localeCompare(b.requestedAt));
+  const decided = db.approvals.filter(a => a.decidedBy === u.id).sort((a, b) => b.decidedAt.localeCompare(a.decidedAt)).slice(0, 25);
+  return `
+  <div class="pagehead"><div><h1>Approvals</h1><p class="muted">Everything waiting for you as an approver. Tick several items to approve or reject them in one go.</p></div></div>
+  <form class="card" data-form="decide">
+    ${pend.length ? `<div class="tablewrap"><table><thead><tr><th><input type="checkbox" data-act="select-all" aria-label="Select all"></th><th>Request</th><th>Team</th><th>Requested by</th><th>When</th><th></th></tr></thead><tbody>
+    ${pend.map(a => approvalRow(a, true)).join('')}</tbody></table></div>
+    ${field({ label: 'Note (required when rejecting)', name: 'note', type: 'textarea', example: 'e.g. Rejected — duplicate of FIN-000004. / Approved — please start after month-end.', attrs: 'rows="2"' })}
+    <div class="formactions"><button class="btn primary" name="decision" value="Approved">Approve selected</button><button class="btn danger" name="decision" value="Rejected">Reject selected</button></div>`
+    : empty('Nothing is waiting for your approval. 🎉')}
+  </form>
+  ${decided.length ? `<section class="card"><h2>Recently decided by you</h2><div class="tablewrap"><table><thead><tr><th>Request</th><th>Team</th><th>Requested by</th><th>When</th><th>Decision</th><th>Decided</th></tr></thead><tbody>${decided.map(a => approvalRow(a, false)).join('')}</tbody></table></div></section>` : ''}`;
+}
+
+/* ---------- activity ---------- */
+function pActivity(r) {
+  const db = S.db, u = me();
+  const tab = r.q.get('tab') || 'notifications';
+  const notes = notificationsFor(db, u.id);
+  const unread = notes.filter(e => e.seq > (u.notifSeen || 0)).length;
+  const tabs = [['notifications', `Notifications${unread ? ` (${unread})` : ''}`], ['requests', 'My requests'], ['following', 'What I follow']];
+  let body = '';
+  if (tab === 'notifications') {
+    body = `<div class="filterbar"><span class="muted">Changes made by others on teams, projects and versions you follow.</span>${unread ? `<button class="btn sm" data-act="mark-read">Mark all as read</button>` : ''}</div>
+      ${notes.length ? `<ul class="feed big">${notes.slice(0, 300).map(feedItem).join('')}</ul>` : empty('No notifications yet.')}`;
+  } else if (tab === 'requests') {
+    const mine = db.approvals.filter(a => a.requestedBy === u.id).sort((a, b) => b.requestedAt.localeCompare(a.requestedAt));
+    body = mine.length ? `<div class="tablewrap"><table><thead><tr><th>Request</th><th>Team</th><th>Requested by</th><th>When</th><th>Status</th><th>Decided</th></tr></thead><tbody>${mine.map(a => approvalRow(a, false)).join('')}</tbody></table></div>` : empty('You have not requested anything yet.');
+  } else {
+    const subs = db.subs.filter(s => s.userId === u.id);
+    const row = s => {
+      const label = s.entity === 'team' ? linkTeam(Q.team(db, s.refId)) : s.entity === 'project' ? `${linkProject(Q.project(db, s.refId))} ${esc(Q.project(db, s.refId)?.title)}` : (() => { const v = Q.version(db, s.refId); return v ? `${linkProject(Q.project(db, v.projectId))} ${linkVersion(v)} ${esc(v.title)}` : '—'; })();
+      return `<tr><td>${esc(s.entity)}</td><td>${label}</td><td>${followBox(s.entity, s.refId)}</td></tr>`;
+    };
+    body = subs.length ? `<p class="muted">Untick “Notify me” to stop notifications. You can also switch it on/off on each team, project and version page.</p><div class="tablewrap"><table><thead><tr><th>Type</th><th>Item</th><th></th></tr></thead><tbody>${subs.map(row).join('')}</tbody></table></div>` : empty('You are not following anything yet.');
+  }
+  return `<div class="pagehead"><div><h1>Activity</h1></div></div>
+  <div class="tabs">${tabs.map(([k, l]) => `<a href="#/activity?tab=${k}" class="${tab === k ? 'on' : ''}">${l}</a>`).join('')}</div>
+  <section class="card">${body}</section>`;
+}
+
+/* ---------- audit log ---------- */
+function pLog(r) {
+  const db = S.db, u = me();
+  const admin = Q.isAdmin(db, u);
+  const myLeadTeams = db.teams.filter(t => Q.isOwner(db, t.id, u.id) || Q.isApprover(db, t.id, u.id));
+  const scope = r.q.get('scope') || (admin ? 'all' : 'mine');
+  const text = (r.q.get('q') || '').toLowerCase();
+  let list = db.log;
+  if (scope === 'mine') list = list.filter(e => e.userId === u.id);
+  else if (scope !== 'all') { if (!myLeadTeams.some(t => t.id === scope) && !admin) list = []; else list = list.filter(e => e.teamId === scope); }
+  else if (!admin) list = [];
+  if (text) list = list.filter(e => (e.summary + ' ' + e.action + ' ' + (Q.user(db, e.userId)?.email || '')).toLowerCase().includes(text));
+  list = list.slice().sort((a, b) => b.seq - a.seq);
+  const opts = [...(admin ? [['all', 'Everything (admin)']] : []), ['mine', 'My own actions'], ...myLeadTeams.map(t => [t.id, `Team: ${t.name}`])];
+  return `<div class="pagehead"><div><h1>Audit log</h1><p class="muted">Every sign-in and every change, with who did it and when. Nothing can be edited or deleted here.</p></div></div>
+  <section class="card"><form class="filterbar" data-form="logFilter">
+    <select name="scope">${opts.map(([v, l]) => `<option value="${esc(v)}" ${v === scope ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
+    <input type="search" name="q" value="${esc(text)}" placeholder="Filter e.g. FIN-000001, approved, anna@">
+    <button class="btn sm">Filter</button></form>
+    <p class="muted small">${list.length} entries${list.length > 500 ? ' — showing newest 500' : ''}.</p>
+    ${logTable(list.slice(0, 500))}</section>`;
+}
+
+/* ---------- settings ---------- */
+function pSettings() {
+  const db = S.db, u = me();
+  const admin = Q.isAdmin(db, u), s = db.meta.settings;
+  return `<div class="pagehead"><div><h1>Settings</h1></div></div>
+  <section class="card"><h2>Your profile</h2>
+    <form data-form="updateProfile" class="inline-form">${field({ label: 'Display name', name: 'name', value: u.name, required: true, example: 'e.g. Anna Schmidt' })}<button class="btn">Save</button></form>
+    <p class="muted small">Email: ${esc(u.email)}${admin ? ' · You are an <b>admin</b>' : ''}</p></section>
+  ${admin ? `<section class="card"><h2>App settings (admin)</h2>
+    <form data-form="updateSettings" class="form">
+      ${field({ label: 'Digits in project numbers', name: 'projectDigits', type: 'number', value: s.projectDigits, required: true, attrs: 'min="3" max="12"', example: `e.g. 6 gives FIN-${pad(1022, 6)}. Raising it affects new projects only — existing numbers never change.` })}
+      ${field({ label: 'Max length of team short names', name: 'shortMax', type: 'number', value: s.shortMax, required: true, attrs: `min="${s.shortMin}" max="12"`, example: 'e.g. 6 allows FINOPS' })}
+      <button class="btn primary">Save settings</button></form>
+    <h3 class="mt">Admins</h3><ul class="list">${db.meta.admins.map(e => `<li>${esc(e)} ${db.meta.admins.length > 1 ? `<button class="link danger small" data-act="admin-remove" data-email="${esc(e)}">remove</button>` : ''}</li>`).join('')}</ul>
+    <form data-form="setAdmin" class="inline-form">${field({ label: 'Add admin by email', name: 'email', type: 'email', required: true, example: 'e.g. it.lead@company.com — they must have signed in once' })}<button class="btn">Make admin</button></form>
+  </section>` : ''}
+  <section class="card"><h2>Database</h2>
+    <dl class="dl"><dt>File</dt><dd>${esc(S.store.name)}${S.store.kind === 'browser' ? ' (only in this browser)' : ''}</dd><dt>Revision</dt><dd>${db.meta.rev}</dd><dt>Created</dt><dd>${fmt(db.meta.createdAt)}</dd><dt>Last change</dt><dd>${fmt(db.meta.updatedAt)}</dd>
+    <dt>Records</dt><dd>${db.teams.length} teams · ${db.users.length} users · ${db.projects.length} projects · ${db.versions.length} versions · ${db.comments.length} comments · ${db.log.length} log entries</dd></dl>
+    <div class="btnrow"><button class="btn" data-act="backup">Download backup copy</button><button class="btn" data-act="switch-db">Switch database file</button></div>
+    <p class="muted small">Tip: download a backup weekly, or let your shared drive keep file versions.</p></section>`;
+}
+
+/* ---------- search ---------- */
+function pSearch(r) {
+  const db = S.db, q = (r.q.get('q') || '').trim().toLowerCase();
+  if (!q) return empty('Type something in the search box.');
+  const teams = db.teams.filter(t => (t.name + ' ' + t.short).toLowerCase().includes(q));
+  const projects = db.projects.filter(p => (p.code + ' ' + p.title + ' ' + p.summary).toLowerCase().includes(q));
+  const versions = db.versions.filter(v => { const p = Q.project(db, v.projectId); return (`${p.code} v${v.no} ${v.title} ` + v.items.map(i => i.what).join(' ')).toLowerCase().includes(q); });
+  return `<div class="pagehead"><div><h1>Search: “${esc(q)}”</h1></div></div>
+  <section class="card"><h2>Teams (${teams.length})</h2>${teams.length ? `<ul class="list">${teams.map(t => `<li>${linkTeam(t)} ${typeBadge(t.kind)}</li>`).join('')}</ul>` : empty('None')}</section>
+  <section class="card"><h2>Projects (${projects.length})</h2>${projectTable(projects)}</section>
+  <section class="card"><h2>Versions (${versions.length})</h2>${versions.length ? `<ul class="list">${versions.map(v => `<li>${linkProject(Q.project(db, v.projectId))} ${linkVersion(v)} ${esc(v.title)} ${badge(v.status)}</li>`).join('')}</ul>` : empty('None')}</section>`;
+}
+
+/* ============================================================
+   EVENTS
+   ============================================================ */
+const acts = {
+  async 'open-db'() { try { const [h] = await window.showOpenFilePicker(pickerOpts); await idb.set('handle', h); connect(new FileStore(h)); } catch (e) { if (e.name !== 'AbortError') toast(e.message, 'err'); } },
+  async 'new-db'() { try { const h = await window.showSaveFilePicker({ ...pickerOpts, suggestedName: 'request-hub-database.json' }); await idb.set('handle', h); const st = new FileStore(h); await st.write(newDb()); connect(st); } catch (e) { if (e.name !== 'AbortError') toast(e.message, 'err'); } },
+  async reconnect() {
+    const h = await idb.get('handle'); if (!h) return;
+    try { let perm = await h.queryPermission({ mode: 'readwrite' }); if (perm !== 'granted') perm = await h.requestPermission({ mode: 'readwrite' }); if (perm !== 'granted') return toast('Permission to the file was not given.', 'err'); connect(new FileStore(h)); }
+    catch (e) { toast('Could not reopen the file. Use “Open existing database file”. (' + e.message + ')', 'err'); }
+  },
+  'browser-db'() { connect(new BrowserStore()); },
+  'login-back'() { renderLogin('email'); },
+  async logout() { await commit('logout', {}, S.me).catch(() => {}); sessionStorage.removeItem('rh-session'); S.me = null; location.hash = '#/home'; render(); },
+  async refresh() { S.db = await S.store.read(); S.stale = false; render(); },
+  follow(el) { run('setFollow', { entity: el.dataset.entity, refId: el.dataset.id, on: el.checked }, { msg: el.checked ? 'Notifications on' : 'Notifications off', keep: true }).then(o => { if (!o) el.checked = !el.checked; else { S._keepScroll = true; render(); } }); },
+  role(el) {
+    const row = el.closest('tr');
+    const owner = row.querySelector('[data-role=owner]').checked, approver = row.querySelector('[data-role=approver]').checked;
+    S._keepScroll = true;
+    run('setRoles', { teamId: el.dataset.team, userId: el.dataset.user, owner, approver }, { msg: 'Roles updated' }).then(o => { if (!o) render(); });
+  },
+  'remove-member'(el) {
+    const self = el.dataset.self === '1';
+    if (!confirm(self ? 'Leave this team?' : 'Remove this member from the team?')) return;
+    S._keepScroll = true;
+    run('removeMember', { teamId: el.dataset.team, userId: el.dataset.user }, { msg: self ? 'You left the team' : 'Member removed' });
+  },
+  'archive-team'(el) { if (confirm(el.dataset.on === '1' ? 'Archive this team? It will be hidden from lists and no new projects can be requested. Nothing is deleted.' : 'Restore this team?')) run('archiveTeam', { teamId: el.dataset.id, archived: el.dataset.on === '1' }, { msg: 'Saved' }); },
+  'end-assign'(el) { if (confirm('Remove this software team from the project?')) run('endAssignment', { assignmentId: el.dataset.id }, { msg: 'Software team removed' }); },
+  'decide-one'(el) { run('decide', { approvalIds: [el.dataset.id], decision: el.dataset.d }, { msg: 'Approved' }); },
+  'mark-read'() { run('markRead', {}, { msg: 'All marked as read' }); },
+  'toggle-archived'(el) { location.hash = el.checked ? '#/teams?archived=1' : '#/teams'; },
+  'select-all'(el) { el.closest('form').querySelectorAll('[name=ids]').forEach(c => { c.checked = el.checked; }); },
+  'add-item'(el) { const c = el.closest('form').querySelector('[data-rows=items]'); c.insertAdjacentHTML('beforeend', itemRow()); numberRows(el.closest('form')); c.lastElementChild.querySelector('input').focus(); },
+  'add-metric'(el) {
+    const presets = { hours: { name: 'Hours spent per month', type: 'hours' }, fte: { name: 'FTE needed', type: 'fte' } };
+    const c = el.closest('form').querySelector('[data-rows=metrics]');
+    c.insertAdjacentHTML('beforeend', metricRow(presets[el.dataset.preset] || {})); numberRows(el.closest('form'));
+    c.lastElementChild.querySelector('input').focus();
+  },
+  'remove-row'(el) { const form = el.closest('form'); const row = el.closest('.row'); const c = row.parentElement; if (c.dataset.rows === 'items' && c.children.length === 1) return toast('At least one requirement item is needed.', 'err'); row.remove(); numberRows(form); },
+  backup() {
+    const blob = new Blob([JSON.stringify(S.db, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `request-hub-backup-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  },
+  'switch-db'() { if (confirm('Disconnect from this database and choose another file?')) { S.store = null; S.db = null; S.me = null; sessionStorage.removeItem('rh-session'); render(); } },
+  'admin-remove'(el) { if (confirm(`Remove ${el.dataset.email} as admin?`)) run('setAdmin', { email: el.dataset.email, on: false }, { msg: 'Admin removed' }); },
+};
+
+const forms = {
+  async login(f) {
+    const email = normEmail(f.email.value);
+    if (!isEmail(email)) return toast('Enter a valid email address, e.g. anna.schmidt@company.com', 'err');
+    S.db = (await S.store.read()) || S.db;
+    const u = Q.userByEmail(S.db, email);
+    if (!u || !u.registered) return renderLogin('register', email);
+    try { const o = await commit('login', { email }, null); setSession(o.userId); render(); } catch (e) { toast(e.message, 'err'); }
+  },
+  async register(f) {
+    try { const o = await commit('register', { email: f.email.value, name: f.elements['name'].value }, null); setSession(o.userId); toast('Welcome! Your account is ready.'); location.hash = '#/home'; render(); } catch (e) { toast(e.message, 'err'); }
+  },
+  search(f) { const q = f.q.value.trim(); if (q) location.hash = '#/search?q=' + encodeURIComponent(q); },
+  logFilter(f) { location.hash = `#/log?scope=${encodeURIComponent(f.scope.value)}&q=${encodeURIComponent(f.q.value)}`; },
+  createTeam(f) { const d = Object.fromEntries(new FormData(f)); run('createTeam', d, { msg: 'Team created — you are owner and approver', go: id => `#/team/${id}` }); },
+  updateTeam(f) { run('updateTeam', Object.fromEntries(new FormData(f)), { msg: 'Team updated' }); },
+  addMember(f) { S._keepScroll = true; run('addMember', { teamId: f.teamId.value, email: f.email.value, owner: f.owner?.checked, approver: f.approver?.checked }, { msg: 'Member added' }); },
+  requestJoin(f) { run('requestJoin', Object.fromEntries(new FormData(f)), { msg: 'Join request sent to the team’s owners and approvers' }); },
+  createProject(f) {
+    const d = Object.fromEntries(new FormData(f));
+    run('createProject', { teamId: d.teamId, title: d.title, summary: d.summary, systems: d.systems, sensitivity: d.sensitivity, version: readVersionForm(f) },
+      { msg: id => `Submitted ${Q.project(S.db, id).code} for approval`, go: id => `#/project/${id}` });
+  },
+  updateProject(f) { S._keepScroll = true; run('updateProject', Object.fromEntries(new FormData(f)), { msg: 'Project updated' }); },
+  setProjectStatus(f) { S._keepScroll = true; run('setProjectStatus', Object.fromEntries(new FormData(f)), { msg: 'Status updated' }); },
+  setVersionStatus(f) { S._keepScroll = true; run('setVersionStatus', Object.fromEntries(new FormData(f)), { msg: 'Status updated' }); },
+  requestAssignment(f) { S._keepScroll = true; run('requestAssignment', Object.fromEntries(new FormData(f)), { msg: 'Request sent for approval' }); },
+  createVersion(f) { run('createVersion', { projectId: f.projectId.value, version: readVersionForm(f) }, { msg: id => `v${Q.version(S.db, id).no} submitted for approval`, go: id => `#/version/${id}` }); },
+  updateVersion(f) { run('updateVersion', { versionId: f.versionId.value, version: readVersionForm(f) }, { msg: 'Changes saved', go: `#/version/${f.versionId.value}` }); },
+  addComment(f) { S._keepScroll = true; run('addComment', Object.fromEntries(new FormData(f)), { msg: 'Posted' }); },
+  decide(f, submitter) {
+    const ids = [...f.querySelectorAll('[name=ids]:checked')].map(c => c.value);
+    const decision = submitter?.value;
+    if (!ids.length) return toast('Tick at least one item first.', 'err');
+    if (decision === 'Rejected' && !confirm(`Reject ${ids.length} item(s)?`)) return;
+    run('decide', { approvalIds: ids, decision, note: f.note.value }, { msg: n => `${decision} ${n} item(s)` });
+  },
+  updateProfile(f) { run('updateProfile', { name: f.elements['name'].value }, { msg: 'Profile saved' }); },
+  updateSettings(f) { run('updateSettings', { projectDigits: f.projectDigits.value, shortMax: f.shortMax.value }, { msg: 'Settings saved' }); },
+  setAdmin(f) { run('setAdmin', { email: f.email.value, on: true }, { msg: 'Admin added' }); },
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  if (el.type === 'checkbox' && !['follow', 'role', 'toggle-archived', 'select-all'].includes(el.dataset.act)) return;
+  if (el.tagName === 'BUTTON' || el.tagName === 'A') e.preventDefault();
+  acts[el.dataset.act]?.(el);
+});
+document.addEventListener('submit', e => {
+  const f = e.target.closest('form[data-form]');
+  if (!f) return;
+  e.preventDefault();
+  forms[f.dataset.form]?.(f, e.submitter);
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.matches('[data-mtype]')) {
+    const row = el.closest('.row'); const type = el.value;
+    row.querySelector('.mvalues').innerHTML = metricInputs(row.dataset.row, type, {});
+    const unit = row.querySelector('.munit'); unit.hidden = !['number', 'currency'].includes(type);
+    unit.querySelector('.example').textContent = type === 'currency' ? 'e.g. EUR per year' : 'e.g. invoices per month';
+  }
+  if (el.matches('[data-vtype]')) {
+    const lf = el.closest('form').querySelector('.linkfield');
+    lf.hidden = el.value === 'New';
+    lf.querySelector('.label').innerHTML = 'Linked to version' + (el.value === 'Fix' ? ' <span class="req">*</span>' : '');
+  }
+  if (el.matches('[data-team-select]')) {
+    const t = Q.team(S.db, el.value);
+    document.querySelector('[data-numprev]').textContent = `${t.short}-${pad(t.nextNo, S.db.meta.settings.projectDigits)}`;
+  }
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.matches('[data-upper]')) { const p = el.selectionStart; el.value = el.value.toUpperCase().replace(/[^A-Z]/g, ''); el.setSelectionRange(p, p); }
+  if (el.matches('[data-filter]')) {
+    const q = el.value.toLowerCase();
+    document.querySelectorAll(`#${el.dataset.filter} tbody tr`).forEach(tr => { tr.hidden = !tr.textContent.toLowerCase().includes(q); });
+  }
+});
+window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+new MutationObserver(() => { document.querySelectorAll('form').forEach(f => { if (f.querySelector('[data-rows]')) numberRows(f); }); }).observe(document.getElementById('app'), { childList: true });
+
+/* poll the database file for changes made by other people */
+setInterval(async () => {
+  if (!S.store || !S.db || !S.me) return;
+  try {
+    if (!(await S.store.changed())) return;
+    const r = route();
+    const busy = FORM_ROUTES.includes(r.name) || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) && document.activeElement.value;
+    if (busy) { if (!S.stale) { S.stale = true; const bar = document.querySelector('.stale'); if (!bar) document.querySelector('header.top')?.insertAdjacentHTML('afterend', '<div class="stale">Someone else made changes. <button class="btn sm" data-act="refresh">Load latest</button></div>'); } }
+    else { S.db = await S.store.read(); S._keepScroll = true; render(); }
+  } catch (e) { console.warn('poll', e); }
+}, 8000);
+
+render();
+</script>
+</body>
+</html>
